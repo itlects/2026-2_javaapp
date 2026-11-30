@@ -32,7 +32,7 @@
         <label>비밀번호<input type="password" name="password" maxlength="128" required autocomplete="current-password"></label>
         <button type="submit">로그인</button>
     </form>
-    <p>초기 실습 계정: student / Java1234!</p>
+    <p>회원가입에서 만든 아이디와 비밀번호로 로그인하세요.</p>
     <p><a href="${pageContext.request.contextPath}/signup">새 계정으로 회원가입</a></p>
 </section>
 

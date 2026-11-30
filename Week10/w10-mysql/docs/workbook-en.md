@@ -2,6 +2,8 @@
 Questions: Can a registered account sign in after Tomcat restarts? Which members should appear when the dashboard search field is empty?
 </callout>
 
+[Download complete source ZIP](https://drive.google.com/file/d/1ZOV38jxZQrN8qaOyI_gdL3cjkUwcQ9V9/view)
+
 ## Development environment and final project
 
 | Component | Course setting |
@@ -12,12 +14,12 @@ Questions: Can a registered account sign in after Tomcat restarts? Which members
 | Maven | Eclipse embedded Maven or Maven 3.9.x / Packaging war |
 | Project / artifactId / WAR / context | w10 / w10 / w10.war / /w10 |
 | Repository project folder | Week10/w10-mysql — imported project name w10 |
-| Database | javaapp_week10_portal / utf8mb4 / default port 3306 |
-| URL | http://localhost:8080/w10/ |
+| Database | javaapp\_week10\_portal / utf8mb4 / default port 3306 |
+| URL | [http://localhost:8080/w10/](http://localhost:8080/w10/) |
 
-**Use Week10/w10-mysql for this workbook.** Week10/w10 is the basic example without a database; Week10/learning-portal is the earlier login-only example. If your Eclipse workspace already has a w10 project, use another workspace. Deploy only one /w10 module to Tomcat.
+<b>Use Week10/w10-mysql for this workbook.</b> Week10/w10 is the basic example without a database; Week10/learning-portal is the earlier login-only example. If your Eclipse workspace already has a w10 project, use another workspace. Deploy only one /w10 module to Tomcat.
 
-The existing javaapp_week10 database is left intact. The new javaapp_week10_portal database stores members, classes, PBKDF2 hashes, learning items, and personal learning records. Plaintext passwords are never stored or displayed.
+The existing javaapp\_week10 database is left intact. The new javaapp\_week10\_portal database stores members, classes, PBKDF2 hashes, learning items, and personal learning records. Plaintext passwords are never stored or displayed.
 
 [Download: source ZIP, WAR, SQL, screens and bilingual workbooks](https://drive.google.com/drive/folders/1GQXcz8fg_u8KONSnpZHKuEK5TOznab34)
 
@@ -25,43 +27,43 @@ The existing javaapp_week10 database is left intact. The new javaapp_week10_port
 
 Reuse the blue header, white cards, registration form, login, learning list, and progress table introduced in Week 9. Registration was a design preview in Week 9; it is implemented here. The member dashboard displays all members without a search term, or ID/name/class substring matches with a search term. The personal learning section underneath still shows only the authenticated member's records.
 
-These are **actual Chromium screenshots of the supplied WAR running on Linux with MySQL 8.0.46 and Tomcat 10.1.62**, not Windows/Eclipse screenshots. Both language versions share the Korean UI images and source. newlearner and xsstest are fictional accounts created during verification; a fresh setup SQL creates only student and learner2.
+These are <b>actual Chromium screenshots of the supplied WAR running on Linux with MySQL 8.0.46 and Tomcat 10.1.62</b>, not Windows/Eclipse screenshots. Both language versions share the Korean UI images and source. student and learner2 in the screenshots are fictional accounts registered through the web form. A fresh setup SQL creates zero members; register both accounts in Step 5.
 
 ### Home
 
-![Home](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/01-home.png)
+![Home](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/01-home.png?v=web-signup)
 
 ### Registration: ID, password, confirmation, name, class
 
-![Registration: ID, password, confirmation, name, class](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/02-signup.png)
+![Registration: ID, password, confirmation, name, class](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/02-signup.png?v=web-signup)
 
 ### Login
 
-![Login](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/03-login.png)
+![Login](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/03-login.png?v=web-signup)
 
 ### Failed login
 
-![Failed login](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/04-login-failure.png)
+![Failed login](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/04-login-failure.png?v=web-signup)
 
 ### MySQL learning list
 
-![MySQL learning list](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/05-learning-list.png)
+![MySQL learning list](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/05-learning-list.png?v=web-signup)
 
 ### Unfiltered member list and personal learning progress
 
-![Unfiltered member list and personal learning progress](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/06-dashboard.png)
+![Unfiltered member list and personal learning progress](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/06-dashboard.png?v=web-signup)
 
 ### Member search for learner2
 
-![Member search for learner2](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/08-member-search.png)
+![Member search for learner2](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/08-member-search.png?v=web-signup)
 
 ### No matching members
 
-![No matching members](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/09-no-results.png)
+![No matching members](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/09-no-results.png?v=web-signup)
 
 ### Login screen after logout
 
-![Login screen after logout](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/07-logout.png)
+![Login screen after logout](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/07-logout.png?v=web-signup)
 
 ## 1. Learning objectives
 
@@ -87,10 +89,9 @@ Maven manages Connector/J and JSTL versions in pom.xml and packages dependencies
 
 | Table | Main columns | Role |
 | --- | --- | --- |
-| members | user_id PK, display_name, class_name, password_hash | Registration, authentication, member search |
-| learning_items | item_id PK, title, description, sort_order | Shared learning list |
-| learning_progress | composite PK (user_id, item_id), status | Foreign keys link each member to an item |
-
+| members | user\_id PK, display\_name, class\_name, password\_hash | Registration, authentication, member search |
+| learning\_items | item\_id PK, title, description, sort\_order | Shared learning list |
+| learning\_progress | composite PK (user\_id, item\_id), status | Foreign keys link each member to an item |
 
 ```mermaid
 erDiagram
@@ -98,11 +99,11 @@ erDiagram
     learning_items ||--o{ learning_progress : tracks
 ```
 
-Registration inserts the member and initial progress rows in one transaction. A failure triggers rollback. Passwords use PBKDF2WithHmacSHA256 with a random salt; the seed SQL contains classroom account hashes. Do not mix this schema with the earlier SHA-256-only database.
+Registration inserts the member and initial progress rows in one transaction. A failure triggers rollback. Students enter ordinary passwords only in the sign-up form. Java automatically converts them to a safe stored representation. Use the supplied Passwords.java; implementing the hashing algorithm is not required this week.
 
-Member search uses `GET /dashboard?keyword=...`. Trim the term; an empty value selects all members, otherwise use LIKE on ID, name, and class. Bind values through PreparedStatement placeholders. Escape %, _, and ! so they are literal search characters. The as_cs database collation makes searches case-sensitive. Show an empty-state message for zero matches. Searching never changes the authenticated member ID.
+Member search uses <code>GET /dashboard?keyword=...</code>. Trim the term; an empty value selects all members, otherwise use LIKE on ID, name, and class. Bind values through PreparedStatement placeholders. Escape %, \_, and ! so they are literal search characters. The as\_cs database collation makes searches case-sensitive. Show an empty-state message for zero matches. Searching never changes the authenticated member ID.
 
-The directory displays only ID, name, and class. Personal learning records use the **session ID value**, not the search parameter. JSP c:out escapes names, search terms, and database titles as HTML text.
+The directory displays only ID, name, and class. Personal learning records use the <b>session ID value</b>, not the search parameter. JSP c:out escapes names, search terms, and database titles as HTML text.
 
 ## 3. Examples and request flow
 
@@ -121,24 +122,81 @@ The directory displays only ID, name, and class. Personal learning records use t
 
 ## 4. Practice and assignments — follow in order
 
-
 ### Suggested practice schedule — 90 minutes
 
 | Time | Activity | Checkpoint |
 | --- | --- | --- |
 | 0–10 min | Screens, requests and database roles | Distinguish GET and POST |
-| 10–25 min | DB and Maven setup | 2 members, 3 learning items |
+| 10–25 min | DB and Maven setup | 0 members, 3 learning items |
 | 25–55 min | Write code and run server | Registration and login succeed |
 | 55–75 min | Member search, list and progress | All/matching/zero-result screens |
 | 75–90 min | Logout, restart and record results | Login again and capture evidence |
 
 If time is limited, import the finished project and read the key Servlets and DAO in order while performing the same checks.
 
-### Step 1. Prepare MySQL
+### Step 1. Prepare MySQL — do not create web members yet
 
-Start MySQL80. Connect as a local administrator in Workbench and execute the complete data/setup.sql below. No existing database is dropped. Initial results: 2 members, 3 learning items, and 6 progress rows. Web accounts are student / Java1234! and learner2 / Java1234!. These are separate from the week10_app database account.
+Start MySQL80 and connect in Workbench using your existing administrator account (root / 1234 in this classroom). Execute the complete SQL below. **Prepare only the database, tables, and learning items. Create members through the web sign-up form in Step 5. Students do not copy, generate, or enter hash strings.**
 
-CREATE USER IF NOT EXISTS does not reset an existing week10_app password; use its actual password in the environment. The application needs SELECT and INSERT on members and learning_progress, and SELECT on learning_items. Students do not edit status through the web UI; perform the observation UPDATE as a Workbench administrator.
+| Account | Where and when created | Used for |
+| --- | --- | --- |
+| root / 1234 | Existing MySQL administrator | Execute setup SQL in Workbench |
+| week10_app / 1234 | Added by CREATE USER below | Java → MySQL connection |
+| student, learner2 | Created in the web sign-up form after startup | Browser login |
+
+The existing root account remains unchanged. CREATE USER IF NOT EXISTS does not change an existing week10_app password. To change that existing account to 1234, execute once as administrator:
+
+```sql
+ALTER USER 'week10_app'@'localhost' IDENTIFIED BY '1234';
+```
+
+If the account does not exist yet, skip ALTER and use CREATE USER in the setup SQL below. If MySQL rejects the password policy, inspect the error. Existing member data is preserved.
+
+```sql
+-- Run in MySQL Workbench as a local administrator. Do not drop existing databases.
+CREATE DATABASE IF NOT EXISTS javaapp_week10_portal
+    CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs;
+USE javaapp_week10_portal;
+CREATE TABLE IF NOT EXISTS members (
+    user_id VARCHAR(40) PRIMARY KEY,
+    display_name VARCHAR(50) NOT NULL,
+    class_name VARCHAR(50) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS learning_items (
+    item_id INT PRIMARY KEY,
+    title VARCHAR(100) NOT NULL,
+    description VARCHAR(255) NOT NULL,
+    sort_order INT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS learning_progress (
+    user_id VARCHAR(40) NOT NULL,
+    item_id INT NOT NULL,
+    status ENUM('NOT_STARTED', 'IN_PROGRESS', 'COMPLETED') NOT NULL DEFAULT 'NOT_STARTED',
+    PRIMARY KEY (user_id, item_id),
+    FOREIGN KEY (user_id) REFERENCES members(user_id),
+    FOREIGN KEY (item_id) REFERENCES learning_items(item_id)
+);
+-- Members are created through /w10/signup, not by copying hashes into SQL.
+INSERT IGNORE INTO learning_items VALUES
+(1, 'JSP 기본 구조', 'JSP 지시어와 화면 구성', 1),
+(2, 'Servlet과 요청', 'GET/POST와 Parameter 처리', 2),
+(3, 'Session과 로그인', '인증 상태와 로그아웃', 3);
+CREATE USER IF NOT EXISTS 'week10_app'@'localhost' IDENTIFIED BY '1234';
+GRANT SELECT, INSERT ON javaapp_week10_portal.members TO 'week10_app'@'localhost';
+GRANT SELECT ON javaapp_week10_portal.learning_items TO 'week10_app'@'localhost';
+GRANT SELECT, INSERT ON javaapp_week10_portal.learning_progress TO 'week10_app'@'localhost';
+SELECT VERSION() AS mysql_version;
+SELECT user_id, display_name, class_name FROM members ORDER BY user_id;
+SELECT * FROM learning_items ORDER BY sort_order;
+SELECT * FROM learning_progress ORDER BY user_id, item_id;
+-- Fresh database: 0 members, 3 learning items, 0 progress rows.
+-- Register student and learner2 in the web UI after the application starts.
+-- Existing member rows are preserved. CREATE USER IF NOT EXISTS does not reset passwords.
+```
+
+**Fresh database checkpoint:** 0 members, 3 learning items, 0 progress rows. Previous practice data may make the counts larger; keep it and register a new fictional ID. The application uses SELECT/INSERT on members and learning_progress, and SELECT on learning_items. Run the Step 7 UPDATE only as a Workbench administrator.
 
 ### Step 2. Create the Maven WAR project in Eclipse
 
@@ -158,10 +216,10 @@ To import the finished project instead: extract the ZIP → File → Import → 
 
 Set the following three variables in Servers → Tomcat → Open launch configuration → Environment. Alternatively, run setx in Windows cmd, close every Eclipse window, and restart Eclipse. setx does not change an already-running process.
 
-```bat
+```shell
 setx W10_DB_URL "jdbc:mysql://localhost:3306/javaapp_week10_portal?sslMode=DISABLED&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8"
 setx W10_DB_USER "week10_app"
-setx W10_DB_PASSWORD "Week10_db!2026"
+setx W10_DB_PASSWORD "1234"
 ```
 
 Disabled TLS and public-key retrieval are local classroom settings. Match the password to the real DB account. Workbench alone does not connect Java to MySQL: the server, Connector/J, JDBC URL, account, and permissions are all required.
@@ -244,18 +302,12 @@ CREATE TABLE IF NOT EXISTS learning_progress (
     FOREIGN KEY (user_id) REFERENCES members(user_id),
     FOREIGN KEY (item_id) REFERENCES learning_items(item_id)
 );
--- PBKDF2 seed hashes for classroom accounts; registration generates a random salt.
-INSERT IGNORE INTO members(user_id, display_name, class_name, password_hash) VALUES
-('student', 'JAVA 학습자', 'JAVA A반', 'pbkdf2$210000$dzEwLXNlZWQtc3R1ZGVudA==$FJqjy+d9bAodCkTQQt02jx8nqC9dfL52INMU3V58+bQ='),
-('learner2', '두번째 학습자', 'JAVA B반', 'pbkdf2$210000$dzEwLXNlZWQtc2Vjb25kIQ==$q+bw0pLLtQvMiQwE1n0mlH5O83cvnLzoxkXYsLaM9QY=');
+-- Members are created through /w10/signup, not by copying hashes into SQL.
 INSERT IGNORE INTO learning_items VALUES
 (1, 'JSP 기본 구조', 'JSP 지시어와 화면 구성', 1),
 (2, 'Servlet과 요청', 'GET/POST와 Parameter 처리', 2),
 (3, 'Session과 로그인', '인증 상태와 로그아웃', 3);
-INSERT IGNORE INTO learning_progress VALUES
-('student', 1, 'COMPLETED'), ('student', 2, 'IN_PROGRESS'), ('student', 3, 'NOT_STARTED'),
-('learner2', 1, 'NOT_STARTED'), ('learner2', 2, 'NOT_STARTED'), ('learner2', 3, 'NOT_STARTED');
-CREATE USER IF NOT EXISTS 'week10_app'@'localhost' IDENTIFIED BY 'Week10_db!2026';
+CREATE USER IF NOT EXISTS 'week10_app'@'localhost' IDENTIFIED BY '1234';
 GRANT SELECT, INSERT ON javaapp_week10_portal.members TO 'week10_app'@'localhost';
 GRANT SELECT ON javaapp_week10_portal.learning_items TO 'week10_app'@'localhost';
 GRANT SELECT, INSERT ON javaapp_week10_portal.learning_progress TO 'week10_app'@'localhost';
@@ -263,10 +315,12 @@ SELECT VERSION() AS mysql_version;
 SELECT user_id, display_name, class_name FROM members ORDER BY user_id;
 SELECT * FROM learning_items ORDER BY sort_order;
 SELECT * FROM learning_progress ORDER BY user_id, item_id;
--- INSERT IGNORE preserves existing rows on re-run; existing account passwords are not reset.
+-- Fresh database: 0 members, 3 learning items, 0 progress rows.
+-- Register student and learner2 in the web UI after the application starts.
+-- Existing member rows are preserved. CREATE USER IF NOT EXISTS does not reset passwords.
 ```
 
-### 4-03. src/main/java/edu/week10/Db.java
+### 4-03. src/main/java/edu/week10/[Db.java](http://Db.java)
 
 ```java
 package edu.week10;
@@ -299,7 +353,7 @@ public final class Db {
 }
 ```
 
-### 4-04. src/main/java/edu/week10/DatabaseLifecycle.java
+### 4-04. src/main/java/edu/week10/[DatabaseLifecycle.java](http://DatabaseLifecycle.java)
 
 ```java
 package edu.week10;
@@ -334,7 +388,7 @@ public class DatabaseLifecycle implements ServletContextListener {
 }
 ```
 
-### 4-05. src/main/java/edu/week10/Passwords.java
+### 4-05. src/main/java/edu/week10/[Passwords.java](http://Passwords.java)
 
 ```java
 package edu.week10;
@@ -396,7 +450,7 @@ public final class Passwords {
 }
 ```
 
-### 4-06. src/main/java/edu/week10/PortalDao.java
+### 4-06. src/main/java/edu/week10/[PortalDao.java](http://PortalDao.java)
 
 ```java
 package edu.week10;
@@ -527,7 +581,7 @@ public final class PortalDao {
 }
 ```
 
-### 4-07. src/main/java/edu/week10/Web.java
+### 4-07. src/main/java/edu/week10/[Web.java](http://Web.java)
 
 ```java
 package edu.week10;
@@ -562,7 +616,7 @@ public final class Web {
 }
 ```
 
-### 4-08. src/main/java/edu/week10/CommonFilter.java
+### 4-08. src/main/java/edu/week10/[CommonFilter.java](http://CommonFilter.java)
 
 ```java
 package edu.week10;
@@ -595,7 +649,7 @@ public class CommonFilter implements Filter {
 }
 ```
 
-### 4-09. src/main/java/edu/week10/SignupServlet.java
+### 4-09. src/main/java/edu/week10/[SignupServlet.java](http://SignupServlet.java)
 
 ```java
 package edu.week10;
@@ -661,7 +715,7 @@ public class SignupServlet extends HttpServlet {
 }
 ```
 
-### 4-10. src/main/java/edu/week10/LoginServlet.java
+### 4-10. src/main/java/edu/week10/[LoginServlet.java](http://LoginServlet.java)
 
 ```java
 package edu.week10;
@@ -716,7 +770,7 @@ public class LoginServlet extends HttpServlet {
 }
 ```
 
-### 4-11. src/main/java/edu/week10/ItemsServlet.java
+### 4-11. src/main/java/edu/week10/[ItemsServlet.java](http://ItemsServlet.java)
 
 ```java
 package edu.week10;
@@ -743,7 +797,7 @@ public class ItemsServlet extends HttpServlet {
 }
 ```
 
-### 4-12. src/main/java/edu/week10/HomeServlet.java
+### 4-12. src/main/java/edu/week10/[HomeServlet.java](http://HomeServlet.java)
 
 ```java
 package edu.week10;
@@ -791,7 +845,7 @@ public class HomeServlet extends HttpServlet {
 }
 ```
 
-### 4-13. src/main/java/edu/week10/LogoutServlet.java
+### 4-13. src/main/java/edu/week10/[LogoutServlet.java](http://LogoutServlet.java)
 
 ```java
 package edu.week10;
@@ -818,7 +872,7 @@ public class LogoutServlet extends HttpServlet {
 }
 ```
 
-### 4-14. src/main/java/edu/week10/EchoServlet.java
+### 4-14. src/main/java/edu/week10/[EchoServlet.java](http://EchoServlet.java)
 
 ```java
 package edu.week10;
@@ -852,7 +906,7 @@ public class EchoServlet extends HttpServlet {
 }
 ```
 
-### 4-15. src/main/java/edu/week10/FlowServlet.java
+### 4-15. src/main/java/edu/week10/[FlowServlet.java](http://FlowServlet.java)
 
 ```java
 package edu.week10;
@@ -1022,7 +1076,7 @@ public class FlowServlet extends HttpServlet {
         <label>비밀번호<input type="password" name="password" maxlength="128" required autocomplete="current-password"></label>
         <button type="submit">로그인</button>
     </form>
-    <p>초기 실습 계정: student / Java1234!</p>
+    <p>회원가입에서 만든 아이디와 비밀번호로 로그인하세요.</p>
     <p><a href="${pageContext.request.contextPath}/signup">새 계정으로 회원가입</a></p>
 </section>
 
@@ -1233,52 +1287,58 @@ td, th { text-align: left; border-bottom: 1px solid #dce4f0; padding: 12px; }
 footer, .muted { color: #576984; }
 ```
 
-### Step 5. Run in Eclipse and verify each screen
+### Step 5. Run Eclipse → register in the web form → log in
 
 1. Save all files → Maven Update → Project Clean.
-2. Servers → Tomcat → Add and Remove → add w10. Do not deploy two /w10 modules.
-3. Start Tomcat; confirm Started/Synchronized and Java 21 in the Console.
-4. Open http://localhost:8080/w10/ and register newlearner / Java1234!, name 신규학생, class JAVA C반.
-5. Success redirects to the login success notice. Workbench should now show 3 members and 9 progress rows.
-6. Test duplicate IDs and mismatched confirmation. Failed registration must not increase row counts.
-7. Try student / wrong-password, then sign in with student / Java1234!.
-8. Without a keyword, the dashboard shows all members. keyword=learner2 returns one row; an unknown keyword shows zero matches; clearing the keyword or selecting the full-list link restores all members.
-9. Also search by 두번째 학습자 or JAVA B반. The signed-in name and personal progress must remain those of student.
-10. /items shows 3 learning items. student has 1 completed, 1 in progress, and 1 not started. learner2 and newly registered members have 0 completed and 3 not started.
-11. Log out; direct /dashboard and /home access must redirect to login. GET /logout gives 405; POST without a valid CSRF token gives 403.
-12. Stop/start Tomcat and sign in with the registered account again. Member data must remain in MySQL. Session restoration is separate from database persistence; explicitly sign in again for this check.
+2. Add w10 to Tomcat through Servers → Add and Remove. Deploy only one /w10 module.
+3. Start Tomcat; confirm Started/Synchronized and Java 21.
+4. Open http://localhost:8080/w10/signup. **Register before attempting login: no web members exist yet.** Enter the first account below; repeat its password in the confirmation field.
+
+| ID | Password and confirmation | Name | Class |
+| --- | --- | --- | --- |
+| student | Java1234! | JAVA 학습자 | JAVA A반 |
+| learner2 | Java1234! | 두번째 학습자 | JAVA B반 |
+
+5. Successful registration redirects to the login notice. In Workbench run `SELECT user_id, display_name, class_name FROM members;`: 1 member. `SELECT COUNT(*) FROM learning_progress;`: 3 rows. **Java stores the password hash automatically; students never enter it.**
+6. Reopen sign-up and register learner2. A fresh database now has 2 members and 6 progress rows. With existing data, verify each successful registration adds 1 member and 3 progress rows.
+7. Test duplicate IDs and mismatched confirmation. Failures must not increase counts. If student already exists from earlier practice, use its known password or register another ID.
+8. Try student / wrong-password, then log in with the student / Java1234! account **you registered through the web form**.
+9. /dashboard shows all members without a term. learner2, 두번째 학습자, or JAVA B반 finds that member; an unknown term shows zero results; clearing the field or choosing the full-list link restores everyone. Search never changes student's authenticated identity or personal records.
+10. /items shows 3 items. **Both newly registered accounts start with 0 completed, 0 in progress, and 3 not started.** Completed records appear only after the optional Step 7 Workbench UPDATE.
+11. Log out; direct /dashboard and /home access redirects to login. GET /logout gives 405; POST without CSRF gives 403.
+12. Restart Tomcat and sign in with your registered account to verify database persistence. Do not insert a password again through SQL.
 
 ### Step 6. Build a WAR and deploy on Windows
 
-Right-click the Eclipse project → Run As → Maven build.... **Name** can be w10 WAR build; **Goals** must be clean package. Name is only the launch configuration label, not a Maven command. Base directory contains pom.xml; select JDK 21 for the launch. Confirm BUILD SUCCESS and target/w10.war.
+Right-click the Eclipse project → Run As → Maven build.... <b>Name</b> can be w10 WAR build; <b>Goals</b> must be clean package. Name is only the launch configuration label, not a Maven command. Base directory contains pom.xml; select JDK 21 for the launch. Confirm BUILD SUCCESS and target/w10.war.
 
 For command-line builds, install Maven and run inside the folder containing pom.xml:
 
-```bat
+```shell
 java -version
 javac -version
 mvn -version
 mvn clean package
 ```
 
-BUILD SUCCESS does not start Tomcat. Stop Eclipse's Tomcat before using an external server. Create Tomcat/bin/setenv.bat; replace the example path with your actual JDK 21 location. Set both JAVA_HOME and JRE_HOME so an old Java 12 setting does not override the intended runtime.
+BUILD SUCCESS does not start Tomcat. Stop Eclipse's Tomcat before using an external server. Create Tomcat/bin/setenv.bat; replace the example path with your actual JDK 21 location. Set both JAVA\_HOME and JRE\_HOME so an old Java 12 setting does not override the intended runtime.
 
-```bat
+```shell
 @echo off
 set "JAVA_HOME=C:\Programs\devtools\java\jdk-21.0.10.7"
 set "JRE_HOME=%JAVA_HOME%"
 set "W10_DB_URL=jdbc:mysql://localhost:3306/javaapp_week10_portal?sslMode=DISABLED&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8"
 set "W10_DB_USER=week10_app"
-set "W10_DB_PASSWORD=Week10_db!2026"
+set "W10_DB_PASSWORD=1234"
 ```
 
 With Tomcat stopped, copy target/w10.war to Tomcat/webapps/w10.war. If removing an old exploded w10 folder before redeployment, first confirm it is a disposable deployment copy with no unique edits. Keep the source project intact. Run from Tomcat/bin:
 
-```bat
+```shell
 catalina.bat run
 ```
 
-Confirm the Java path, successful application startup, and port 8080. Open http://localhost:8080/w10/login. An exploded WAR directory alone does not prove application startup. Deploy this WAR to Tomcat; do not run it with java -jar.
+Confirm the Java path, successful application startup, and port 8080. Open [http://localhost:8080/w10/login](http://localhost:8080/w10/login). An exploded WAR directory alone does not prove application startup. Deploy this WAR to Tomcat; do not run it with java -jar.
 
 ### Step 7. Observe database changes
 
@@ -1293,11 +1353,11 @@ LEFT JOIN learning_progress p ON p.item_id = i.item_id AND p.user_id = 'student'
 ORDER BY i.sort_order, i.item_id;
 -- Run these as administrator for the observation exercise, not as the web DB account.
 UPDATE learning_items SET title = 'JSP 기본 구조 (DB 수정 확인)' WHERE item_id = 1;
-UPDATE learning_progress SET status = 'COMPLETED' WHERE user_id = 'student' AND item_id = 2;
+UPDATE learning_progress SET status = 'COMPLETED' WHERE user_id = 'student' AND item_id IN (1, 2);
 -- Refresh /items and /dashboard; student now has 2 completed items, learner2 still has 0.
 -- Restore the classroom example:
 -- UPDATE learning_items SET title = 'JSP 기본 구조' WHERE item_id = 1;
--- UPDATE learning_progress SET status = 'IN_PROGRESS' WHERE user_id = 'student' AND item_id = 2;
+-- UPDATE learning_progress SET status = 'NOT_STARTED' WHERE user_id = 'student' AND item_id IN (1, 2);
 ```
 
 ### Submission and assessment criteria
@@ -1316,15 +1376,15 @@ Hide passwords, hashes, and database credentials in screenshots. Record test nam
 
 | Symptom | Check and recovery |
 | --- | --- |
-| ERR_CONNECTION_REFUSED | Tomcat Started, correct port, no duplicate server |
+| ERR\_CONNECTION\_REFUSED | Tomcat Started, correct port, no duplicate server |
 | 404 /w10 | Correct WAR/context/module; inspect deployment failures |
-| 503 | MySQL running, new DB name, environment, actual DB password and INSERT permissions; inspect Tomcat logs/localhost dated log |
-| No suitable driver | Connector/J in WEB-INF/lib; retain explicit driver loading in Db.open |
+| 503 | MySQL running, new DB name, environment, actual DB password and INSERT permissions; inspect Tomcat logs/[localhost](http://localhost) dated log |
+| No suitable driver | Connector/J in WEB-INF/lib; retain explicit driver loading in [Db.open](http://Db.open) |
 | PageContext cannot be resolved | JSP API provided dependency, Maven Update, Tomcat Target Runtime |
-| UnsupportedClassVersionError | External Tomcat JAVA_HOME/JRE_HOME must use JDK 21 |
+| UnsupportedClassVersionError | External Tomcat JAVA\_HOME/JRE\_HOME must use JDK 21 |
 | 403 | Reopen the form through GET; submit with its current CSRF token |
 | Duplicate ID | Choose a different fictional ID; successful registrations persist |
-| No search matches | Check case, whitespace, DB values; % and _ are literal characters here |
+| No search matches | Check case, whitespace, DB values; % and \_ are literal characters here |
 | External XML resource downloads disabled | Check Eclipse XML validation policy; distinguish this from Maven build failures |
 
 ## 5. Assessment — 10 multiple-choice and 5 short-answer questions
@@ -1352,8 +1412,7 @@ Hide passwords, hashes, and database credentials in screenshots. Record test nam
 
 ### Answers and marking guide
 
-Multiple choice: 1B 2C 3B 4C 5A 6D 7C 8B 9A 10D.
-Short answers: 1) req.getParameter("keyword"); 2) unauthenticated requests may have no session; 3) directory uses optional ID/name/class search, personal progress always uses the authenticated session ID; 4) Tomcat stopped or wrong port; 5) register, verify DB row, restart server, sign in again with that account.
+Multiple choice: 1B 2C 3B 4C 5A 6D 7C 8B 9A 10D.<br />Short answers: 1) req.getParameter("keyword"); 2) unauthenticated requests may have no session; 3) directory uses optional ID/name/class search, personal progress always uses the authenticated session ID; 4) Tomcat stopped or wrong port; 5) register, verify DB row, restart server, sign in again with that account.
 
 ## 6. Learning summary
 
@@ -1366,4 +1425,4 @@ The Week 9 screens now connect to MySQL for registration, login, member search, 
 
 [Download latest source ZIP, WAR and bilingual workbooks](https://drive.google.com/drive/folders/1GQXcz8fg_u8KONSnpZHKuEK5TOznab34)
 
-Verified on Linux with JDK 21, Maven 3.9.9, Tomcat 10.1.62 and MySQL 8.0.46: **53 checks passed**, including login after DB/Tomcat restart, full member lists/search, personal-record isolation, and nine real browser screenshots. Test DB port: 3307; student default: 3306. Windows 10 and the Eclipse GUI were not directly executed.
+Revision verification: **26 checks passed** on Linux / Java 21 / Tomcat 10.1.62 / MySQL 8.0.46. Verified empty-member setup, web registration, automatic password handling, login/search, and login after DB/Tomcat restart; refreshed all nine screenshots. [Revision verification record](https://github.com/itlects/2026-2_javaapp/blob/main/Week10/w10-mysql/docs/verification-signup.json). The earlier 53-check report is retained as a baseline for the previous setup. Windows/Eclipse GUI was not directly executed.

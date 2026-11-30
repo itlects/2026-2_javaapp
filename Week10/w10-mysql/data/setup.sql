@@ -23,18 +23,12 @@ CREATE TABLE IF NOT EXISTS learning_progress (
     FOREIGN KEY (user_id) REFERENCES members(user_id),
     FOREIGN KEY (item_id) REFERENCES learning_items(item_id)
 );
--- PBKDF2 seed hashes for classroom accounts; registration generates a random salt.
-INSERT IGNORE INTO members(user_id, display_name, class_name, password_hash) VALUES
-('student', 'JAVA 학습자', 'JAVA A반', 'pbkdf2$210000$dzEwLXNlZWQtc3R1ZGVudA==$FJqjy+d9bAodCkTQQt02jx8nqC9dfL52INMU3V58+bQ='),
-('learner2', '두번째 학습자', 'JAVA B반', 'pbkdf2$210000$dzEwLXNlZWQtc2Vjb25kIQ==$q+bw0pLLtQvMiQwE1n0mlH5O83cvnLzoxkXYsLaM9QY=');
+-- Members are created through /w10/signup, not by copying hashes into SQL.
 INSERT IGNORE INTO learning_items VALUES
 (1, 'JSP 기본 구조', 'JSP 지시어와 화면 구성', 1),
 (2, 'Servlet과 요청', 'GET/POST와 Parameter 처리', 2),
 (3, 'Session과 로그인', '인증 상태와 로그아웃', 3);
-INSERT IGNORE INTO learning_progress VALUES
-('student', 1, 'COMPLETED'), ('student', 2, 'IN_PROGRESS'), ('student', 3, 'NOT_STARTED'),
-('learner2', 1, 'NOT_STARTED'), ('learner2', 2, 'NOT_STARTED'), ('learner2', 3, 'NOT_STARTED');
-CREATE USER IF NOT EXISTS 'week10_app'@'localhost' IDENTIFIED BY 'Week10_db!2026';
+CREATE USER IF NOT EXISTS 'week10_app'@'localhost' IDENTIFIED BY '1234';
 GRANT SELECT, INSERT ON javaapp_week10_portal.members TO 'week10_app'@'localhost';
 GRANT SELECT ON javaapp_week10_portal.learning_items TO 'week10_app'@'localhost';
 GRANT SELECT, INSERT ON javaapp_week10_portal.learning_progress TO 'week10_app'@'localhost';
@@ -42,4 +36,6 @@ SELECT VERSION() AS mysql_version;
 SELECT user_id, display_name, class_name FROM members ORDER BY user_id;
 SELECT * FROM learning_items ORDER BY sort_order;
 SELECT * FROM learning_progress ORDER BY user_id, item_id;
--- INSERT IGNORE preserves existing rows on re-run; existing account passwords are not reset.
+-- Fresh database: 0 members, 3 learning items, 0 progress rows.
+-- Register student and learner2 in the web UI after the application starts.
+-- Existing member rows are preserved. CREATE USER IF NOT EXISTS does not reset passwords.

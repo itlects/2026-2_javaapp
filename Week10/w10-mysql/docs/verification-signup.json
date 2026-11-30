@@ -1,0 +1,44 @@
+{
+  "revision": "Registration-first setup; students never enter password hashes",
+  "passed": 26,
+  "environment": {
+    "OS": "Linux",
+    "Java": "21",
+    "Tomcat": "10.1.62",
+    "MySQL": "8.0.46",
+    "DB_port": 3307,
+    "DB_account": "week10_app / 1234"
+  },
+  "checks": [
+    "Fresh setup executes on MySQL 8.0.46",
+    "Setup has no member INSERT or seeded hashes",
+    "Fresh member table is empty",
+    "Fresh learning list has 3 items",
+    "Fresh progress table is empty",
+    "Login says to use a registered account",
+    "Unregistered account cannot log in",
+    "First web registration succeeds",
+    "First registration stores 1 member",
+    "First registration automatically initializes 3 records",
+    "Java automatically stores a hash",
+    "Duplicate registration rejected",
+    "Second web registration succeeds",
+    "Two web registrations give 2 members and 6 records",
+    "Incorrect password is rejected",
+    "Registered student logs in with typed password",
+    "New member starts with 3 not-started rows",
+    "Dashboard lists both registered members",
+    "Search finds second registered member",
+    "Setup re-run preserves registered accounts",
+    "Second registered account logs in",
+    "Observation changes student to 2 completed",
+    "Observation does not change second member",
+    "Web-created account survives DB and Tomcat restart",
+    "Progress persists after restart",
+    "Nine updated screenshots captured"
+  ],
+  "limitations": [
+    "Windows/Eclipse GUI not directly executed.",
+    "Java sources unchanged; rebuilt WAR view only, reusing previously verified compiled classes."
+  ]
+}

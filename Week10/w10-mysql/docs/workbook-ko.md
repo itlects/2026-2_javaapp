@@ -2,66 +2,180 @@
 오늘의 질문: 회원가입 뒤 Tomcat을 재시작해도 같은 계정으로 로그인할 수 있을까요? 대시보드의 검색어를 비우면 어떤 회원들이 표시되어야 할까요?
 </callout>
 
+[최신 완성본 ZIP 직접 다운로드](https://drive.google.com/file/d/1ZOV38jxZQrN8qaOyI_gdL3cjkUwcQ9V9/view)
+
 ## 개발환경과 완성본
 
-| 항목 | 수업 기준 |
-| --- | --- |
-| OS / IDE | Windows 10 / Eclipse Enterprise Java and Web Developers 2025-09 |
-| Java / 서버 | JDK 21 / Tomcat 10.1.x / Servlet 6.0 / JSP 3.1 |
-| DB / 도구 | MySQL Community Server 8.0.46 / Workbench 8 |
-| Maven | Eclipse 내장 Maven 또는 Maven 3.9.x / Packaging war |
-| 예제명·artifactId·WAR·Context root | w10 / w10 / w10.war / /w10 |
-| 저장소의 완성본 위치 | Week10/w10-mysql — Import 시 프로젝트 이름은 w10 |
-| DB | javaapp_week10_portal / UTF-8(utf8mb4) / 기본 포트 3306 |
-| 접속 | http://localhost:8080/w10/ |
+<table header-row="true">
+<colgroup>
+<col width="244.9340362548828" />
+<col width="472.00001525878906" />
+</colgroup>
+<tr>
+<td>
+항목
+</td>
+<td>
+수업 기준
+</td>
+</tr>
+<tr>
+<td>
+OS / IDE
+</td>
+<td>
+Windows 10 / Eclipse Enterprise Java and Web Developers 2025-09
+</td>
+</tr>
+<tr>
+<td>
+Java / 서버
+</td>
+<td>
+JDK 21 / Tomcat 10.1.x / Servlet 6.0 / JSP 3.1
+</td>
+</tr>
+<tr>
+<td>
+DB / 도구
+</td>
+<td>
+MySQL Community Server 8.0.46 / Workbench 8
+</td>
+</tr>
+<tr>
+<td>
+Maven
+</td>
+<td>
+Eclipse 내장 Maven 또는 Maven 3.9.x / Packaging war
+</td>
+</tr>
+<tr>
+<td>
+  • 예제명<br />  • artifactId <br />  • WAR<br />  • Context root
+</td>
+<td>
+  • w10 <br />  • w10 <br />  • w10.war <br />  • /w10
+</td>
+</tr>
+<tr>
+<td>
+저장소의 완성본 위치
+</td>
+<td>
+Week10/w10-mysql — Import 시 프로젝트 이름은 w10
+</td>
+</tr>
+<tr>
+<td>
+DB
+</td>
+<td>
+javaapp\_week10\_portal / UTF-8(utf8mb4) / 기본 포트 3306
+</td>
+</tr>
+<tr>
+<td>
+접속
+</td>
+<td>
+[http://localhost:8080/w10/](http://localhost:8080/w10/)
+</td>
+</tr>
+</table>
 
-**이번 워크북의 완성본은 Week10/w10-mysql입니다.** 저장소의 Week10/w10은 DB 없는 기본 예제, Week10/learning-portal은 이전 로그인 전용 예제입니다. 이번 실습에는 w10-mysql을 사용합니다. 같은 Eclipse 워크스페이스에 w10 프로젝트가 이미 있으면 별도 워크스페이스를 사용하세요. Tomcat에는 /w10 모듈 하나만 배포합니다.
+<p>
+<b>이번 워크북의 완성본은 Week10/w10-mysql입니다.</b> 
+</p>
 
-기존 DB javaapp_week10은 변경하지 않습니다. 새 DB javaapp_week10_portal에 이름·반·PBKDF2 비밀번호 해시·학습 항목·개인 학습 현황을 저장합니다. 원문 비밀번호는 저장하거나 화면에 출력하지 않습니다.
+<ul>
+<li>
+저장소의 Week10/w10은 DB 없는 기본 예제, 
+</li>
+<li>
+Week10/learning-portal은 이전 로그인 전용 예제입니다. 
+</li>
+<li>
+이번 실습에는 w10-mysql을 사용합니다. 
+</li>
+<li>
+같은 Eclipse 워크스페이스에 w10 프로젝트가 이미 있으면 별도 워크스페이스를 사용하세요. 
+</li>
+<li>
+Tomcat에는 /w10 모듈 하나만 배포합니다.
+</li>
+</ul>
+
+<p>
+기존 DB javaapp\_week10은 변경하지 않습니다. 
+</p>
+
+새 DB javaapp\_week10\_portal에 이름·반·PBKDF2 비밀번호 해시·학습 항목·개인 학습 현황을 저장합니다. 원문 비밀번호는 저장하거나 화면에 출력하지 않습니다.
 
 [완성본 다운로드: 소스 ZIP·WAR·SQL·화면·한영 워크북](https://drive.google.com/drive/folders/1GQXcz8fg_u8KONSnpZHKuEK5TOznab34)
 
 ## 화면과 9주차의 연결
 
-9주차에서 제시한 파란 헤더, 흰색 카드, 회원가입 폼, 로그인, 학습 목록, 학습 현황 표의 구성을 이어 사용합니다. 9주차의 회원가입은 설계 예시였으며, 이번 주에는 실제 저장 기능을 구현합니다. 회원 대시보드는 검색어가 없으면 전체 회원 목록, 있으면 아이디·이름·반의 부분 일치 검색 결과를 출력합니다. 그 아래 나의 학습 현황은 계속 로그인한 회원의 기록만 표시합니다.
+<ul>
+<li>
+9주차에서 제시한 파란 헤더, 흰색 카드, 회원가입 폼, 로그인, 학습 목록, 학습 현황 표의 구성을 이어 사용합니다. 
+</li>
+<li>
+9주차의 회원가입은 설계 예시였으며, 이번 주에는 실제 저장 기능을 구현합니다. 
+</li>
+<li>
+회원 대시보드는 검색어가 없으면 전체 회원 목록, 있으면 아이디·이름·반의 부분 일치 검색 결과를 출력합니다. 그 아래 나의 학습 현황은 계속 로그인한 회원의 기록만 표시합니다.
+</li>
+</ul>
 
-아래 이미지는 **제공한 WAR를 Linux의 MySQL 8.0.46·Tomcat 10.1.62에서 실행한 실제 Chromium 화면 캡처**입니다. Windows/Eclipse 화면 캡처는 아닙니다. 두 언어 페이지에서 같은 한글 UI 이미지를 사용합니다. 검증용 newlearner·xsstest는 테스트 중 가입한 가상 회원이며, SQL 초기 실행 직후에는 student·learner2 두 명만 있습니다.
+<p />
 
-### 시작 화면
+# 예시화면
 
-![시작 화면](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/01-home.png)
+아래 이미지는 예시화면입니다.
+
+<p />
+
+시작 화면
+
+![시작 화면](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/01-home.png?v=web-signup)
 
 ### 회원가입: 아이디·비밀번호·확인·이름·반
 
-![회원가입: 아이디·비밀번호·확인·이름·반](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/02-signup.png)
+![회원가입: 아이디·비밀번호·확인·이름·반](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/02-signup.png?v=web-signup)
 
 ### 로그인
 
-![로그인](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/03-login.png)
+![로그인](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/03-login.png?v=web-signup)
 
 ### 로그인 실패
 
-![로그인 실패](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/04-login-failure.png)
+![로그인 실패](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/04-login-failure.png?v=web-signup)
 
 ### MySQL 학습 목록
 
-![MySQL 학습 목록](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/05-learning-list.png)
+![MySQL 학습 목록](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/05-learning-list.png?v=web-signup)
 
 ### 검색어 없이 회원 전체 목록·개인 학습 현황
 
-![검색어 없이 회원 전체 목록·개인 학습 현황](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/06-dashboard.png)
+![검색어 없이 회원 전체 목록·개인 학습 현황](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/06-dashboard.png?v=web-signup)
 
 ### learner2 검색 결과
 
-![learner2 검색 결과](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/08-member-search.png)
+![learner2 검색 결과](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/08-member-search.png?v=web-signup)
 
 ### 일치하는 회원이 없을 때
 
-![일치하는 회원이 없을 때](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/09-no-results.png)
+![일치하는 회원이 없을 때](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/09-no-results.png?v=web-signup)
 
 ### 로그아웃 후 로그인 화면
 
-![로그아웃 후 로그인 화면](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/07-logout.png)
+![로그아웃 후 로그인 화면](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week10/w10-mysql/docs/screens/07-logout.png?v=web-signup)
+
+<p />
+
+# 워크북의 개요
 
 ## 1. 학습목표
 
@@ -73,24 +187,148 @@
 
 ## 2. 이론
 
-| 구성 | 역할 | 이번 예제 |
-| --- | --- | --- |
-| JSP | 화면 출력 | signup.jsp, login.jsp, items.jsp, home.jsp |
-| Servlet | 요청 분기·검증·화면 이동 | SignupServlet, LoginServlet, ItemsServlet, HomeServlet |
-| DAO / JDBC | 연결·SQL 실행·결과 변환 | Db, PortalDao, PreparedStatement |
-| MySQL | 재시작 후에도 데이터 보관 | 회원·학습 항목·회원별 상태 |
-| Session | 현재 브라우저의 인증 상태 | loginUser는 회원 아이디, displayName·className은 표시값 |
+<table header-row="true">
+<colgroup>
+<col width="103.00000762939453" />
+<col />
+<col width="398.00001525878906" />
+</colgroup>
+<tr>
+<td>
+구성
+</td>
+<td>
+역할
+</td>
+<td>
+이번 예제
+</td>
+</tr>
+<tr>
+<td>
+JSP
+</td>
+<td>
+화면 출력
+</td>
+<td>
+signup.jsp, login.jsp, items.jsp, home.jsp
+</td>
+</tr>
+<tr>
+<td>
+Servlet
+</td>
+<td>
+요청 분기·검증·화면 이동
+</td>
+<td>
+SignupServlet, LoginServlet, ItemsServlet, HomeServlet
+</td>
+</tr>
+<tr>
+<td>
+DAO / JDBC
+</td>
+<td>
+연결·SQL 실행·결과 변환
+</td>
+<td>
+Db, PortalDao, PreparedStatement
+</td>
+</tr>
+<tr>
+<td>
+MySQL
+</td>
+<td>
+재시작 후에도 데이터 보관
+</td>
+<td>
+회원·학습 항목·회원별 상태
+</td>
+</tr>
+<tr>
+<td>
+Session
+</td>
+<td>
+현재 브라우저의 인증 상태
+</td>
+<td>
+loginUser는 회원 아이디, displayName·className은 표시값
+</td>
+</tr>
+</table>
 
-Maven을 사용하면 Connector/J·JSTL 등 라이브러리 버전을 pom.xml에서 관리하고 WAR에 포함할 항목을 일관되게 지정할 수 있습니다. Dynamic Web Project만으로도 구현할 수 있지만 직접 JAR를 구해 WEB-INF/lib에 복사하면 누락·중복·버전 혼동이 생기기 쉽습니다. Servlet API와 JSP API는 Tomcat이 제공하므로 provided, JSTL과 Connector/J는 WAR에 포함합니다. jakarta.servlet.jsp-api 3.1.1도 pom.xml에 명시하여 Eclipse의 PageContext 해석 오류를 방지합니다.
+<ul>
+<li>
+Maven을 사용하면 Connector/J, JSTL 등 라이브러리 버전을 pom.xml에서 관리하고 WAR에 포함할 항목을 일관되게 지정할 수 있습니다. 
+</li>
+<li>
+Dynamic Web Project만으로도 구현할 수 있지만 직접 JAR를 구해 WEB-INF/lib에 복사하면 누락·중복·버전 혼동이 생기기 쉽습니다. 
+</li>
+<li>
+Servlet API와 JSP API는 Tomcat이 제공하므로 provided, JSTL과 Connector/J는 WAR에 포함합니다. 
+</li>
+<li>
+jakarta.servlet.jsp-api 3.1.1도 pom.xml에 명시하여 Eclipse의 PageContext 해석 오류를 방지합니다.
+</li>
+</ul>
 
 ### 테이블 관계
 
-| 테이블 | 핵심 열 | 관계·역할 |
-| --- | --- | --- |
-| members | user_id PK, display_name, class_name, password_hash | 회원 검색·가입·인증 |
-| learning_items | item_id PK, title, description, sort_order | 공통 학습 목록 |
-| learning_progress | (user_id, item_id) 복합 PK, status | 두 테이블을 FK로 연결한 회원별 상태 |
-
+<table header-row="true">
+<colgroup>
+<col width="138.75347900390625" />
+<col width="294.63890075683594" />
+<col width="258.5555725097656" />
+</colgroup>
+<tr>
+<td>
+테이블
+</td>
+<td>
+핵심 열
+</td>
+<td>
+관계·역할
+</td>
+</tr>
+<tr>
+<td>
+members
+</td>
+<td>
+user\_id PK, display\_name, class\_name, password\_hash
+</td>
+<td>
+회원 검색·가입·인증
+</td>
+</tr>
+<tr>
+<td>
+learning\_items
+</td>
+<td>
+item\_id PK, title, description, sort\_order
+</td>
+<td>
+공통 학습 목록
+</td>
+</tr>
+<tr>
+<td>
+learning\_progress
+</td>
+<td>
+(user\_id, item\_id) 복합 PK, status
+</td>
+<td>
+두 테이블을 FK로 연결한 회원별 상태
+</td>
+</tr>
+</table>
 
 ```mermaid
 erDiagram
@@ -98,47 +336,241 @@ erDiagram
     learning_items ||--o{ learning_progress : tracks
 ```
 
-회원가입은 회원 행 INSERT와 초기 학습 현황 INSERT를 한 트랜잭션으로 묶습니다. 하나라도 실패하면 rollback하여 불완전한 가입을 막습니다. 비밀번호는 무작위 salt를 포함한 PBKDF2WithHmacSHA256 해시로 저장합니다. 초기 SQL의 해시는 가상 수업 계정용입니다. 기존 SHA-256 전용 DB와 혼용하지 않습니다.
+<ul>
+<li>
+회원가입은 회원 행 INSERT와 초기 학습 현황 INSERT를 한 트랜잭션으로 묶습니다. 하나라도 실패하면 rollback하여 불완전한 가입을 막습니다. 
+</li>
+<li>
+학생은 회원가입 화면에 일반 비밀번호만 입력합니다. Java가 안전한 저장 형태로 자동 변환하므로 해시 문자열을 만들거나 입력할 필요가 없습니다. Passwords.java는 제공 코드를 사용하고, 이번 주에는 내부 알고리즘 구현을 필수 학습으로 다루지 않습니다.
+</li>
+<li>
+회원 검색은 <code>GET /dashboard?keyword=...</code>입니다. 검색어를 trim한 뒤 비어 있으면 WHERE 없는 SELECT, 있으면 아이디·이름·반에 LIKE를 적용합니다. 
+</li>
+<li>
+입력값은 PreparedStatement의 ?로 바인딩합니다. 
+</li>
+<li>
+%·\_·!는 이 예제에서 문자 자체로 검색되도록 이스케이프합니다. 대소문자는 DB의 as\_cs 정렬 규칙에 따라 구분합니다. 
+</li>
+<li>
+검색 결과가 0명이면 안내 문구를 표시합니다. 검색은 로그인 세션의 회원 아이디를 바꾸지 않습니다.
+</li>
+</ul>
 
-회원 검색은 `GET /dashboard?keyword=...`입니다. 검색어를 trim한 뒤 비어 있으면 WHERE 없는 SELECT, 있으면 아이디·이름·반에 LIKE를 적용합니다. 입력값은 PreparedStatement의 ?로 바인딩합니다. %·_·!는 이 예제에서 문자 자체로 검색되도록 이스케이프합니다. 대소문자는 DB의 as_cs 정렬 규칙에 따라 구분합니다. 검색 결과가 0명이면 안내 문구를 표시합니다. 검색은 로그인 세션의 회원 아이디를 바꾸지 않습니다.
-
-회원 대시보드에 표시하는 열은 아이디·이름·반뿐입니다. 개인 학습 현황의 user_id는 검색 파라미터가 아닌 **세션**에서 가져옵니다. JSP의 c:out은 이름·검색어·DB 제목을 HTML 문자로 이스케이프합니다.
+회원 대시보드에 표시하는 열은 아이디·이름·반뿐입니다. 개인 학습 현황의 user\_id는 검색 파라미터가 아닌 <b>세션</b>에서 가져옵니다. JSP의 c:out은 이름·검색어·DB 제목을 HTML 문자로 이스케이프합니다.
 
 ## 3. 예제와 요청 흐름
 
-| 요청 | 처리 | 이동·예상 결과 |
-| --- | --- | --- |
-| GET /signup | 폼·CSRF 토큰 생성 | signup.jsp로 forward |
-| POST /signup | 서버 검증·중복 검사·트랜잭션 INSERT | 성공: /login?registered=1로 redirect / 실패: 폼 forward |
-| GET /login | 로그인 폼 | login.jsp로 forward |
-| POST /login | DB 조회·해시 검증 | 실패: 오류를 request에 담아 forward / 성공: 세션 ID 변경 후 /dashboard로 redirect |
-| GET /items | 공통 학습 목록 SELECT | items.jsp로 forward |
-| GET /dashboard | 인증 확인·회원 전체 목록·개인 상태 SELECT | home.jsp로 forward |
-| GET /dashboard?keyword=learner2 | 회원 검색·개인 상태 SELECT | 검색 결과 1명, 로그인 주체 유지 |
-| POST /logout | CSRF 확인·session.invalidate() | /login으로 redirect |
-| GET /echo, POST /echo | name 파라미터·요청 방식 관찰 | 같은 JSP 출력 |
-| GET /flow 또는 /flow?mode=redirect | 요청 속성 전달 실험 | forward는 속성 유지, redirect는 새 요청 |
+<table header-row="true">
+<colgroup>
+<col width="258.9653015136719" />
+<col />
+<col width="229.98611450195312" />
+</colgroup>
+<tr>
+<td>
+요청
+</td>
+<td>
+처리
+</td>
+<td>
+이동·예상 결과
+</td>
+</tr>
+<tr>
+<td>
+GET /signup
+</td>
+<td>
+폼·CSRF 토큰 생성
+</td>
+<td>
+signup.jsp로 forward
+</td>
+</tr>
+<tr>
+<td>
+POST /signup
+</td>
+<td>
+서버 검증·중복 검사·트랜잭션 INSERT
+</td>
+<td>
+성공: /login?registered=1로 redirect / 실패: 폼 forward
+</td>
+</tr>
+<tr>
+<td>
+GET /login
+</td>
+<td>
+로그인 폼
+</td>
+<td>
+login.jsp로 forward
+</td>
+</tr>
+<tr>
+<td>
+POST /login
+</td>
+<td>
+DB 조회·해시 검증
+</td>
+<td>
+실패: 오류를 request에 담아 forward / 성공: 세션 ID 변경 후 /dashboard로 redirect
+</td>
+</tr>
+<tr>
+<td>
+GET /items
+</td>
+<td>
+공통 학습 목록 SELECT
+</td>
+<td>
+items.jsp로 forward
+</td>
+</tr>
+<tr>
+<td>
+GET /dashboard
+</td>
+<td>
+인증 확인·회원 전체 목록·개인 상태 SELECT
+</td>
+<td>
+home.jsp로 forward
+</td>
+</tr>
+<tr>
+<td>
+GET /dashboard?keyword=learner2
+</td>
+<td>
+회원 검색·개인 상태 SELECT
+</td>
+<td>
+검색 결과 1명, 로그인 주체 유지
+</td>
+</tr>
+<tr>
+<td>
+POST /logout
+</td>
+<td>
+CSRF 확인·session.invalidate()
+</td>
+<td>
+/login으로 redirect
+</td>
+</tr>
+<tr>
+<td>
+GET /echo, POST /echo
+</td>
+<td>
+name 파라미터·요청 방식 관찰
+</td>
+<td>
+같은 JSP 출력
+</td>
+</tr>
+<tr>
+<td>
+GET /flow 또는 /flow?mode=redirect
+</td>
+<td>
+요청 속성 전달 실험
+</td>
+<td>
+forward는 속성 유지, redirect는 새 요청
+</td>
+</tr>
+</table>
+
+# 실습
 
 ## 4. 실습 및 과제 — 순서대로 따라 하기
-
 
 ### 권장 실습 진행표 — 90분 기준
 
 | 시간 | 활동 | 다음 단계 확인 |
 | --- | --- | --- |
-| 0~10분 | 화면·요청·DB 관계 설명 | GET/POST 역할 구분 |
-| 10~25분 | DB·Maven 프로젝트 준비 | 회원 2명·학습 3행 확인 |
-| 25~55분 | 코드 작성·서버 실행 | 회원가입·로그인 성공 |
-| 55~75분 | 회원 검색·목록·현황 관찰 | 전체/검색/0건 결과 확인 |
-| 75~90분 | 로그아웃·재시작·결과 기록 | 재로그인·제출 화면 확보 |
+| 0\~10분 | 화면·요청·DB 관계 설명 | GET/POST 역할 구분 |
+| 10\~25분 | DB·Maven 프로젝트 준비 | 회원 0명·학습 3행 확인 |
+| 25\~55분 | 코드 작성·서버 실행 | 회원가입·로그인 성공 |
+| 55\~75분 | 회원 검색·목록·현황 관찰 | 전체/검색/0건 결과 확인 |
+| 75\~90분 | 로그아웃·재시작·결과 기록 | 재로그인·제출 화면 확보 |
 
-시간이 부족하면 완성본 Import 후 핵심 Servlet·DAO를 순서대로 읽고 같은 검증을 수행합니다.
+- 시간이 부족하면 완성본 Import 후 핵심 Servlet·DAO를 순서대로 읽고 같은 검증을 수행합니다.
 
-### 단계 1. MySQL 준비
+<p />
 
-MySQL80 서비스를 실행합니다. Workbench에서 로컬 관리자 계정으로 접속하여 아래 data/setup.sql 전체를 실행합니다. 기존 DB를 삭제하지 않습니다. 초기 결과는 회원 2명, 학습 항목 3개, 회원별 현황 6행입니다. student / Java1234!, learner2 / Java1234!가 웹 로그인 계정입니다. DB 접속 계정 week10_app과 구분하세요.
+### 단계 1. MySQL 준비 — 회원은 아직 만들지 않습니다
 
-이미 존재하는 week10_app 계정의 비밀번호는 CREATE USER IF NOT EXISTS로 변경되지 않습니다. 해당 계정의 실제 비밀번호를 환경변수에 사용합니다. 앱은 members와 learning_progress에 SELECT·INSERT, learning_items에 SELECT 권한을 사용합니다. 학생은 웹에서 상태를 수정하지 않고, 상태 변경 관찰은 Workbench 관리자 계정으로 수행합니다.
+MySQL80 서비스를 실행하고 Workbench에 기존 관리자 계정(root / 1234)으로 접속합니다. 아래 SQL 전체를 실행하세요. **지금은 DB·테이블·학습 항목만 준비합니다. 회원은 단계 5에서 웹 회원가입 화면으로 만듭니다. 해시 문자열을 복사하거나 입력하는 작업은 없습니다.**
+
+| 계정 | 만드는 위치·시점 | 사용하는 곳 |
+| --- | --- | --- |
+| root / 1234 | 이미 사용 중인 MySQL 관리자 계정 | Workbench에서 아래 SQL 실행 |
+| week10_app / 1234 | 아래 CREATE USER 명령으로 추가 생성 | Java → MySQL 연결 |
+| student, learner2 | 서버 실행 후 웹 회원가입 화면에서 직접 생성 | 브라우저 로그인 |
+
+기존 root 계정은 바뀌지 않습니다. 이미 week10_app 계정이 있으면 CREATE USER IF NOT EXISTS는 비밀번호를 바꾸지 않습니다. 이번 실습에서 1234로 맞추려면 Workbench 관리자 계정으로 다음을 한 번 실행하세요.
+
+```sql
+ALTER USER 'week10_app'@'localhost' IDENTIFIED BY '1234';
+```
+
+계정이 아직 없다면 위 ALTER는 실행하지 말고 아래 준비 SQL의 CREATE USER를 실행합니다. 비밀번호 정책 오류가 발생하면 오류 메시지를 확인합니다. 기존 회원정보는 삭제하지 않습니다.
+
+```sql
+-- Run in MySQL Workbench as a local administrator. Do not drop existing databases.
+CREATE DATABASE IF NOT EXISTS javaapp_week10_portal
+    CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs;
+USE javaapp_week10_portal;
+CREATE TABLE IF NOT EXISTS members (
+    user_id VARCHAR(40) PRIMARY KEY,
+    display_name VARCHAR(50) NOT NULL,
+    class_name VARCHAR(50) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS learning_items (
+    item_id INT PRIMARY KEY,
+    title VARCHAR(100) NOT NULL,
+    description VARCHAR(255) NOT NULL,
+    sort_order INT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS learning_progress (
+    user_id VARCHAR(40) NOT NULL,
+    item_id INT NOT NULL,
+    status ENUM('NOT_STARTED', 'IN_PROGRESS', 'COMPLETED') NOT NULL DEFAULT 'NOT_STARTED',
+    PRIMARY KEY (user_id, item_id),
+    FOREIGN KEY (user_id) REFERENCES members(user_id),
+    FOREIGN KEY (item_id) REFERENCES learning_items(item_id)
+);
+-- Members are created through /w10/signup, not by copying hashes into SQL.
+INSERT IGNORE INTO learning_items VALUES
+(1, 'JSP 기본 구조', 'JSP 지시어와 화면 구성', 1),
+(2, 'Servlet과 요청', 'GET/POST와 Parameter 처리', 2),
+(3, 'Session과 로그인', '인증 상태와 로그아웃', 3);
+CREATE USER IF NOT EXISTS 'week10_app'@'localhost' IDENTIFIED BY '1234';
+GRANT SELECT, INSERT ON javaapp_week10_portal.members TO 'week10_app'@'localhost';
+GRANT SELECT ON javaapp_week10_portal.learning_items TO 'week10_app'@'localhost';
+GRANT SELECT, INSERT ON javaapp_week10_portal.learning_progress TO 'week10_app'@'localhost';
+SELECT VERSION() AS mysql_version;
+SELECT user_id, display_name, class_name FROM members ORDER BY user_id;
+SELECT * FROM learning_items ORDER BY sort_order;
+SELECT * FROM learning_progress ORDER BY user_id, item_id;
+-- Fresh database: 0 members, 3 learning items, 0 progress rows.
+-- Register student and learner2 in the web UI after the application starts.
+-- Existing member rows are preserved. CREATE USER IF NOT EXISTS does not reset passwords.
+```
+
+**새 DB에서의 확인 결과:** 회원 0명, 학습 항목 3행, 학습 현황 0행이면 정상입니다. 이미 이전 실습을 했다면 기존 행이 남아 있어 수가 다를 수 있습니다. 삭제하지 말고 신규 가상 아이디로 가입하면 됩니다. 앱은 members·learning_progress에 SELECT/INSERT, learning_items에 SELECT를 사용합니다. 단계 7의 상태 변경 SQL은 Workbench 관리자 계정에서만 실행합니다.
 
 ### 단계 2. Eclipse에서 Maven WAR 프로젝트 만들기
 
@@ -152,23 +584,57 @@ MySQL80 서비스를 실행합니다. Workbench에서 로컬 관리자 계정으
 8. src/main/java/edu/week10, src/main/webapp/WEB-INF/views, data 폴더를 만듭니다. simple Maven 프로젝트에서는 web.xml이 자동 생성되지 않을 수 있으므로 아래 경로에 직접 만듭니다.
 9. 아래 전체 파일을 순서대로 작성합니다. 같은 이름의 기존 파일은 완성본 코드로 교체합니다. JSP는 WEB-INF/views에 두고 브라우저에서는 Servlet URL로 접속합니다.
 
-완성본을 가져오는 경우: ZIP 압축 해제 → File → Import → Maven → Existing Maven Projects → 압축 해제한 w10 폴더의 pom.xml 선택 → Finish → Maven Update. 저장소에서 받으면 Week10/w10-mysql을 선택합니다. 직접 작성 방식과 Import 방식 중 하나를 사용하세요.
+<p />
+
+<ul>
+<li>
+완성본을 가져오는 경우: 
+
+- ZIP 압축 해제 → File → Import → Maven → Existing Maven Projects → 압축 해제한 w10 폴더의 pom.xml 선택 → Finish → Maven Update. 저장소에서 받으면 Week10/w10-mysql을 선택합니다. 직접 작성 방식과 Import 방식 중 하나를 사용하세요.
+</li>
+</ul>
 
 ### 단계 3. DB 환경변수 설정
 
-Eclipse Servers → Tomcat → Open launch configuration → Environment에 아래 세 변수를 등록합니다. 또는 Windows cmd에서 다음 setx 실행 후 모든 Eclipse 창을 닫고 다시 실행합니다. setx는 현재 실행 중인 Eclipse/Tomcat에 즉시 반영되지 않습니다.
+<ul>
+<li>
+Eclipse Servers → Tomcat → Open launch configuration → Environment에 아래 세 변수를 등록합니다. 
+</li>
+<li>
+또는 Windows cmd에서 다음 setx 실행 후 모든 Eclipse 창을 닫고 다시 실행합니다. setx는 현재 실행 중인 Eclipse/Tomcat에 즉시 반영되지 않습니다.
+</li>
+</ul>
 
-```bat
+```shell
 setx W10_DB_URL "jdbc:mysql://localhost:3306/javaapp_week10_portal?sslMode=DISABLED&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8"
 setx W10_DB_USER "week10_app"
-setx W10_DB_PASSWORD "Week10_db!2026"
+setx W10_DB_PASSWORD "1234"
 ```
 
-여기의 TLS 비활성화·공개키 검색 허용은 로컬 수업용입니다. 비밀번호는 실제 DB 계정과 일치시킵니다. Workbench 설치만으로 Java가 DB에 연결되는 것은 아닙니다. MySQL 서버 실행, Connector/J, JDBC URL·계정·권한이 모두 필요합니다.
+<p />
+
+<ul>
+<li>
+여기의 TLS 비활성화·공개키 검색 허용은 로컬 수업용입니다. 비밀번호는 실제 DB 계정과 일치시킵니다. 
+</li>
+<li>
+Workbench 설치만으로 Java가 DB에 연결되는 것은 아닙니다. MySQL 서버 실행, Connector/J, JDBC URL·계정·권한이 모두 필요합니다.
+</li>
+</ul>
 
 ### 단계 4. 전체 소스 작성
 
-모든 경로는 프로젝트 루트 기준입니다. pom.xml → SQL → Db·Passwords·PortalDao → Web·Filter → Servlet → JSP·CSS 순서입니다. 소스에 표시된 한글은 영어 워크북에서도 UTF-8 확인을 위해 동일하게 사용합니다.
+<ul>
+<li>
+모든 경로는 프로젝트 루트 기준입니다. 
+</li>
+<li>
+pom.xml → SQL → Db·Passwords·PortalDao → Web·Filter → Servlet → JSP·CSS 순서입니다. 
+</li>
+<li>
+소스에 표시된 한글은 영어 워크북에서도 UTF-8 확인을 위해 동일하게 사용합니다.
+</li>
+</ul>
 
 ### 4-01. pom.xml
 
@@ -244,18 +710,12 @@ CREATE TABLE IF NOT EXISTS learning_progress (
     FOREIGN KEY (user_id) REFERENCES members(user_id),
     FOREIGN KEY (item_id) REFERENCES learning_items(item_id)
 );
--- PBKDF2 seed hashes for classroom accounts; registration generates a random salt.
-INSERT IGNORE INTO members(user_id, display_name, class_name, password_hash) VALUES
-('student', 'JAVA 학습자', 'JAVA A반', 'pbkdf2$210000$dzEwLXNlZWQtc3R1ZGVudA==$FJqjy+d9bAodCkTQQt02jx8nqC9dfL52INMU3V58+bQ='),
-('learner2', '두번째 학습자', 'JAVA B반', 'pbkdf2$210000$dzEwLXNlZWQtc2Vjb25kIQ==$q+bw0pLLtQvMiQwE1n0mlH5O83cvnLzoxkXYsLaM9QY=');
+-- Members are created through /w10/signup, not by copying hashes into SQL.
 INSERT IGNORE INTO learning_items VALUES
 (1, 'JSP 기본 구조', 'JSP 지시어와 화면 구성', 1),
 (2, 'Servlet과 요청', 'GET/POST와 Parameter 처리', 2),
 (3, 'Session과 로그인', '인증 상태와 로그아웃', 3);
-INSERT IGNORE INTO learning_progress VALUES
-('student', 1, 'COMPLETED'), ('student', 2, 'IN_PROGRESS'), ('student', 3, 'NOT_STARTED'),
-('learner2', 1, 'NOT_STARTED'), ('learner2', 2, 'NOT_STARTED'), ('learner2', 3, 'NOT_STARTED');
-CREATE USER IF NOT EXISTS 'week10_app'@'localhost' IDENTIFIED BY 'Week10_db!2026';
+CREATE USER IF NOT EXISTS 'week10_app'@'localhost' IDENTIFIED BY '1234';
 GRANT SELECT, INSERT ON javaapp_week10_portal.members TO 'week10_app'@'localhost';
 GRANT SELECT ON javaapp_week10_portal.learning_items TO 'week10_app'@'localhost';
 GRANT SELECT, INSERT ON javaapp_week10_portal.learning_progress TO 'week10_app'@'localhost';
@@ -263,10 +723,12 @@ SELECT VERSION() AS mysql_version;
 SELECT user_id, display_name, class_name FROM members ORDER BY user_id;
 SELECT * FROM learning_items ORDER BY sort_order;
 SELECT * FROM learning_progress ORDER BY user_id, item_id;
--- INSERT IGNORE preserves existing rows on re-run; existing account passwords are not reset.
+-- Fresh database: 0 members, 3 learning items, 0 progress rows.
+-- Register student and learner2 in the web UI after the application starts.
+-- Existing member rows are preserved. CREATE USER IF NOT EXISTS does not reset passwords.
 ```
 
-### 4-03. src/main/java/edu/week10/Db.java
+### 4-03. src/main/java/edu/week10/[Db.java](http://Db.java)
 
 ```java
 package edu.week10;
@@ -299,7 +761,7 @@ public final class Db {
 }
 ```
 
-### 4-04. src/main/java/edu/week10/DatabaseLifecycle.java
+### 4-04. src/main/java/edu/week10/[DatabaseLifecycle.java](http://DatabaseLifecycle.java)
 
 ```java
 package edu.week10;
@@ -334,7 +796,7 @@ public class DatabaseLifecycle implements ServletContextListener {
 }
 ```
 
-### 4-05. src/main/java/edu/week10/Passwords.java
+### 4-05. src/main/java/edu/week10/[Passwords.java](http://Passwords.java)
 
 ```java
 package edu.week10;
@@ -396,7 +858,7 @@ public final class Passwords {
 }
 ```
 
-### 4-06. src/main/java/edu/week10/PortalDao.java
+### 4-06. src/main/java/edu/week10/[PortalDao.java](http://PortalDao.java)
 
 ```java
 package edu.week10;
@@ -527,7 +989,7 @@ public final class PortalDao {
 }
 ```
 
-### 4-07. src/main/java/edu/week10/Web.java
+### 4-07. src/main/java/edu/week10/[Web.java](http://Web.java)
 
 ```java
 package edu.week10;
@@ -562,7 +1024,7 @@ public final class Web {
 }
 ```
 
-### 4-08. src/main/java/edu/week10/CommonFilter.java
+### 4-08. src/main/java/edu/week10/[CommonFilter.java](http://CommonFilter.java)
 
 ```java
 package edu.week10;
@@ -595,7 +1057,7 @@ public class CommonFilter implements Filter {
 }
 ```
 
-### 4-09. src/main/java/edu/week10/SignupServlet.java
+### 4-09. src/main/java/edu/week10/[SignupServlet.java](http://SignupServlet.java)
 
 ```java
 package edu.week10;
@@ -661,7 +1123,7 @@ public class SignupServlet extends HttpServlet {
 }
 ```
 
-### 4-10. src/main/java/edu/week10/LoginServlet.java
+### 4-10. src/main/java/edu/week10/[LoginServlet.java](http://LoginServlet.java)
 
 ```java
 package edu.week10;
@@ -716,7 +1178,7 @@ public class LoginServlet extends HttpServlet {
 }
 ```
 
-### 4-11. src/main/java/edu/week10/ItemsServlet.java
+### 4-11. src/main/java/edu/week10/[ItemsServlet.java](http://ItemsServlet.java)
 
 ```java
 package edu.week10;
@@ -743,7 +1205,7 @@ public class ItemsServlet extends HttpServlet {
 }
 ```
 
-### 4-12. src/main/java/edu/week10/HomeServlet.java
+### 4-12. src/main/java/edu/week10/[HomeServlet.java](http://HomeServlet.java)
 
 ```java
 package edu.week10;
@@ -791,7 +1253,7 @@ public class HomeServlet extends HttpServlet {
 }
 ```
 
-### 4-13. src/main/java/edu/week10/LogoutServlet.java
+### 4-13. src/main/java/edu/week10/[LogoutServlet.java](http://LogoutServlet.java)
 
 ```java
 package edu.week10;
@@ -818,7 +1280,7 @@ public class LogoutServlet extends HttpServlet {
 }
 ```
 
-### 4-14. src/main/java/edu/week10/EchoServlet.java
+### 4-14. src/main/java/edu/week10/[EchoServlet.java](http://EchoServlet.java)
 
 ```java
 package edu.week10;
@@ -852,7 +1314,7 @@ public class EchoServlet extends HttpServlet {
 }
 ```
 
-### 4-15. src/main/java/edu/week10/FlowServlet.java
+### 4-15. src/main/java/edu/week10/[FlowServlet.java](http://FlowServlet.java)
 
 ```java
 package edu.week10;
@@ -1022,7 +1484,7 @@ public class FlowServlet extends HttpServlet {
         <label>비밀번호<input type="password" name="password" maxlength="128" required autocomplete="current-password"></label>
         <button type="submit">로그인</button>
     </form>
-    <p>초기 실습 계정: student / Java1234!</p>
+    <p>회원가입에서 만든 아이디와 비밀번호로 로그인하세요.</p>
     <p><a href="${pageContext.request.contextPath}/signup">새 계정으로 회원가입</a></p>
 </section>
 
@@ -1233,56 +1695,105 @@ td, th { text-align: left; border-bottom: 1px solid #dce4f0; padding: 12px; }
 footer, .muted { color: #576984; }
 ```
 
-### 단계 5. Eclipse에서 실행
+### 단계 5. Eclipse에서 실행 → 웹 회원가입 → 로그인
 
-1. 모든 파일 저장 → Maven Update → Project Clean.
-2. Servers → Tomcat → Add and Remove에서 w10을 추가합니다. 예전 /w10 모듈을 동시에 올리지 않습니다.
-3. 서버를 Start하고 Started·Synchronized를 확인합니다. Console의 실행 Java가 21인지 확인합니다.
-4. http://localhost:8080/w10/ → 회원가입 → newlearner / Java1234! / 이름 신규학생 / 반 JAVA C반을 입력합니다.
-5. 성공 후 로그인 안내 화면으로 이동해야 합니다. Workbench에서 회원 3명·현황 9행을 확인합니다.
-6. 같은 아이디 재가입과 비밀번호 확인 불일치를 각각 테스트합니다. 가입에 실패하면 행 수가 늘지 않아야 합니다.
-7. student / wrong-password로 실패 문구를 확인한 뒤, student / Java1234!로 로그인합니다.
-8. 대시보드에서 전체 회원을 확인합니다. keyword=learner2로 검색하면 learner2 한 행, 존재하지 않는 검색어면 0명 안내, 검색어를 지우거나 전체 목록을 누르면 전체 목록이어야 합니다.
-9. 아이디뿐 아니라 두번째 학습자 또는 JAVA B반으로 검색합니다. 검색 후에도 상단 로그인 이름과 아래 개인 현황은 student의 값이어야 합니다.
-10. /items에는 학습 항목 3개가 표시됩니다. student의 개인 학습 현황은 완료 1·학습 중 1·미시작 1입니다. learner2와 신규 회원은 완료 0·미시작 3입니다.
+1. 모든 파일 저장 → Maven Update → Project Clean을 실행합니다.
+2. Servers → Tomcat → Add and Remove에서 w10을 추가합니다. 같은 /w10 모듈을 중복 배포하지 않습니다.
+3. 서버를 시작하고 Started·Synchronized와 실행 Java 21을 확인합니다.
+4. http://localhost:8080/w10/signup을 엽니다. **아직 회원이 없으므로 로그인보다 회원가입을 먼저 합니다.** 아래 표의 첫 번째 계정을 폼에 입력합니다. 비밀번호 확인에도 같은 값을 넣고 가입하기를 누릅니다.
+
+| 아이디 | 비밀번호·확인 | 이름 | 반 |
+| --- | --- | --- | --- |
+| student | Java1234! | JAVA 학습자 | JAVA A반 |
+| learner2 | Java1234! | 두번째 학습자 | JAVA B반 |
+
+5. 첫 번째 가입 성공 후 로그인 안내로 이동합니다. Workbench에서 `SELECT user_id, display_name, class_name FROM members;`를 실행하면 회원 1명, `SELECT COUNT(*) FROM learning_progress;`는 3행입니다. **해시를 직접 입력하지 않아도 프로그램이 자동으로 저장합니다.**
+6. 회원가입 화면을 다시 열어 두 번째 계정 learner2도 가입합니다. 새 DB 기준 회원 2명·현황 6행입니다. 기존 회원이 있으면 가입 1회 성공마다 회원 1명·현황 3행이 추가되는지 확인합니다.
+7. 같은 아이디 재가입과 비밀번호 확인 불일치를 테스트합니다. 실패할 때는 행 수가 늘지 않아야 합니다. 이전 실습에서 student가 이미 있다면 기존 비밀번호로 로그인하거나 새 아이디로 가입합니다.
+8. student / wrong-password로 실패 문구를 확인한 뒤, **웹에서 가입한** student / Java1234!로 로그인합니다.
+9. /dashboard에서 전체 회원을 확인합니다. learner2 또는 두번째 학습자 또는 JAVA B반 검색은 해당 회원 한 행, 없는 검색어는 0명 안내, 검색어를 지우거나 전체 목록을 누르면 전체 목록입니다. 로그인 이름·개인 현황은 검색과 무관하게 student의 값입니다.
+10. /items에는 학습 항목 3개가 표시됩니다. **새로 가입한 회원은 두 계정 모두 완료 0·학습 중 0·미시작 3**입니다. 단계 7에서 Workbench로 상태를 바꾸기 전에는 완료 항목이 없습니다.
 11. 로그아웃 후 /dashboard와 /home 직접 접속이 로그인으로 이동하는지 확인합니다. GET /logout은 405, 토큰 없는 POST는 403입니다.
-12. Tomcat을 Stop/Start하고 새로 가입한 계정으로 다시 로그인합니다. DB에 저장한 회원정보가 남아 있어야 합니다. 세션이 서버에서 복원되는지는 DB 영속성 검증과 별개이므로 다시 로그인하여 확인합니다.
+12. Tomcat Stop/Start 후 직접 가입한 계정으로 다시 로그인하여 DB 영속성을 확인합니다. DB가 회원정보를 보관하므로 SQL로 비밀번호를 다시 넣지 않습니다.
 
 ### 단계 6. Windows에서 WAR를 만들어 외부 Tomcat에 배포
 
-Eclipse 프로젝트 우클릭 → Run As → Maven build...에서 **Name은 w10 WAR 빌드**처럼 구분하기 쉬운 이름으로, **Goals에는 clean package**를 입력합니다. Name은 실행 설정의 이름일 뿐 Maven 명령이 아닙니다. Base directory는 pom.xml이 있는 프로젝트 폴더, JRE는 JDK 21입니다. Run 후 BUILD SUCCESS와 target/w10.war를 확인합니다.
+<ul>
+<li>
+Eclipse 프로젝트 우클릭 → Run As → Maven build...에서 <b>Name은 w10 WAR 빌드</b>처럼 구분하기 쉬운 이름으로, <b>Goals에는 clean package</b>를 입력합니다. 
+</li>
+<li>
+Name은 실행 설정의 이름일 뿐 Maven 명령이 아닙니다. Base directory는 pom.xml이 있는 프로젝트 폴더, JRE는 JDK 21입니다. 
+</li>
+<li>
+Run 후 BUILD SUCCESS와 target/w10.war를 확인합니다.
+</li>
+</ul>
+
+<p />
 
 명령 프롬프트에서 빌드하려면 Maven 설치 후 pom.xml 폴더에서 실행합니다.
 
-```bat
+```shell
 java -version
 javac -version
 mvn -version
 mvn clean package
 ```
 
-BUILD SUCCESS는 빌드 성공이며 서버 시작을 뜻하지 않습니다. 외부 Tomcat을 사용할 때에는 Eclipse Tomcat을 먼저 중지합니다. 아래 경로는 예시이며 자신의 실제 JDK·Tomcat 경로로 바꿉니다. Tomcat bin/setenv.bat을 직접 만듭니다. JRE_HOME이 예전 Java 12를 가리키는 문제를 막도록 둘 다 JDK 21로 맞춥니다.
+<ul>
+<li>
+BUILD SUCCESS는 빌드 성공이며 서버 시작을 뜻하지 않습니다. 외부 Tomcat을 사용할 때에는 Eclipse Tomcat을 먼저 중지합니다. 
+</li>
+<li>
+아래 경로는 예시이며 자신의 실제 JDK·Tomcat 경로로 바꿉니다. Tomcat bin/setenv.bat을 직접 만듭니다. JRE\_HOME이 예전 Java 12를 가리키는 문제를 막도록 둘 다 JDK 21로 맞춥니다.
+</li>
+</ul>
 
-```bat
+```shell
 @echo off
 set "JAVA_HOME=C:\Programs\devtools\java\jdk-21.0.10.7"
 set "JRE_HOME=%JAVA_HOME%"
 set "W10_DB_URL=jdbc:mysql://localhost:3306/javaapp_week10_portal?sslMode=DISABLED&allowPublicKeyRetrieval=true&serverTimezone=Asia/Seoul&characterEncoding=UTF-8"
 set "W10_DB_USER=week10_app"
-set "W10_DB_PASSWORD=Week10_db!2026"
+set "W10_DB_PASSWORD=1234"
 ```
 
-Tomcat을 중지한 상태에서 target/w10.war를 Tomcat/webapps/w10.war로 복사합니다. 재배포 전 기존 w10 풀린 폴더를 지울 경우 직접 수정한 파일이 없는 배포 복사본인지 먼저 확인합니다. 원본 프로젝트는 수정하지 않습니다. 그다음 Tomcat/bin에서 실행합니다.
+<ul>
+<li>
+Tomcat을 중지한 상태에서 target/w10.war를 Tomcat/webapps/w10.war로 복사합니다. 
+</li>
+<li>
+재배포 전 기존 w10 풀린 폴더를 지울 경우 직접 수정한 파일이 없는 배포 복사본인지 먼저 확인합니다. 원본 프로젝트는 수정하지 않습니다. 그다음 Tomcat/bin에서 실행합니다.
+</li>
+</ul>
 
-```bat
+```shell
 catalina.bat run
 ```
 
-콘솔의 Java 경로·배포 완료·8080 시작을 확인하고 http://localhost:8080/w10/login에 접속합니다. WAR를 압축 해제했다는 사실만으로 애플리케이션 시작 성공을 판단하지 않습니다. 이 프로젝트는 Tomcat에 배포하는 WAR이며 java -jar w10.war로 실행하지 않습니다.
+<ul>
+<li>
+콘솔의 Java 경로·배포 완료·8080 시작을 확인하고 [http://localhost:8080/w10/login에](http://localhost:8080/w10/login%EC%97%90) 접속합니다. 
+</li>
+<li>
+WAR를 압축 해제했다는 사실만으로 애플리케이션 시작 성공을 판단하지 않습니다. 
+</li>
+<li>
+이 프로젝트는 Tomcat에 배포하는 WAR이며 java -jar w10.war로 실행하지 않습니다.
+</li>
+</ul>
 
 ### 단계 7. DB 변경 관찰 과제
 
-Workbench 관리자 계정으로 아래 data/observe.sql을 실행합니다. /items 새로고침 시 제목 변경, student의 대시보드 새로고침 시 완료 2건을 확인합니다. learner2는 계속 완료 0건이어야 합니다. 파일 끝의 복원 SQL로 초기 예시 상태로 돌릴 수 있습니다.
+<ul>
+<li>
+Workbench 관리자 계정으로 아래 data/observe.sql을 실행합니다. /items 새로고침 시 제목 변경, student의 대시보드 새로고침 시 완료 2건을 확인합니다. 
+</li>
+<li>
+learner2는 계속 완료 0건이어야 합니다. 파일 끝의 복원 SQL로 초기 예시 상태로 돌릴 수 있습니다.
+</li>
+</ul>
 
 ```sql
 USE javaapp_week10_portal;
@@ -1293,39 +1804,168 @@ LEFT JOIN learning_progress p ON p.item_id = i.item_id AND p.user_id = 'student'
 ORDER BY i.sort_order, i.item_id;
 -- Run these as administrator for the observation exercise, not as the web DB account.
 UPDATE learning_items SET title = 'JSP 기본 구조 (DB 수정 확인)' WHERE item_id = 1;
-UPDATE learning_progress SET status = 'COMPLETED' WHERE user_id = 'student' AND item_id = 2;
+UPDATE learning_progress SET status = 'COMPLETED' WHERE user_id = 'student' AND item_id IN (1, 2);
 -- Refresh /items and /dashboard; student now has 2 completed items, learner2 still has 0.
 -- Restore the classroom example:
 -- UPDATE learning_items SET title = 'JSP 기본 구조' WHERE item_id = 1;
--- UPDATE learning_progress SET status = 'IN_PROGRESS' WHERE user_id = 'student' AND item_id = 2;
+-- UPDATE learning_progress SET status = 'NOT_STARTED' WHERE user_id = 'student' AND item_id IN (1, 2);
 ```
 
 ### 제출물과 평가 기준
 
-| 제출 | 확인 기준 |
-| --- | --- |
-| 회원가입·실패·로그인 성공 화면 | 신규 DB 계정 인증, 중복 가입 차단 |
-| 회원 전체 목록·검색 결과·0건 화면 | 빈 검색어는 전체 / 아이디·이름·반 부분 검색 / 빈 결과 안내 |
-| DB 학습 목록·개인 현황 화면 | SQL 결과 일치, 회원 간 개인 현황 분리 |
-| 로그아웃 후 보호 URL 결과·재시작 후 재로그인 | 세션 종료와 DB 저장을 구분 |
-| w10 소스 ZIP·실행 결과 표 | pom.xml·SQL·전체 소스 포함, 개인 DB 비밀번호 제외 |
+<table header-row="true">
+<colgroup>
+<col width="288.00001525878906" />
+<col width="397.98614501953125" />
+</colgroup>
+<tr>
+<td>
+제출
+</td>
+<td>
+확인 기준
+</td>
+</tr>
+<tr>
+<td>
+회원가입·실패·로그인 성공 화면
+</td>
+<td>
+신규 DB 계정 인증, 중복 가입 차단
+</td>
+</tr>
+<tr>
+<td>
+회원 전체 목록·검색 결과·0건 화면
+</td>
+<td>
+빈 검색어는 전체 / 아이디·이름·반 부분 검색 / 빈 결과 안내
+</td>
+</tr>
+<tr>
+<td>
+DB 학습 목록·개인 현황 화면
+</td>
+<td>
+SQL 결과 일치, 회원 간 개인 현황 분리
+</td>
+</tr>
+<tr>
+<td>
+로그아웃 후 보호 URL 결과·재시작 후 재로그인
+</td>
+<td>
+세션 종료와 DB 저장을 구분
+</td>
+</tr>
+<tr>
+<td>
+w10 소스 ZIP·실행 결과 표
+</td>
+<td>
+pom.xml·SQL·전체 소스 포함, 개인 DB 비밀번호 제외
+</td>
+</tr>
+</table>
 
 화면 캡처에서 비밀번호·해시·DB 접속 비밀번호를 가립니다. 보고서에는 테스트명·실행 URL/입력값·실제 결과·통과 여부를 기록합니다. 동작 50%, DB와 세션 구분 20%, 요청 흐름 설명 20%, 재현 가능한 제출 10%로 확인합니다.
 
 ### 자주 발생하는 오류
 
-| 현상 | 확인·복구 |
-| --- | --- |
-| ERR_CONNECTION_REFUSED | Tomcat Started 여부·8080 포트·중복 서버 확인 |
-| 404 /w10 | 올바른 WAR·Context root·모듈 추가·배포 실패 로그 확인 |
-| 503 | MySQL 실행, 새 DB명, 환경변수, 기존 DB 계정 비밀번호·INSERT 권한 확인; 상세 원인은 Tomcat logs/localhost 날짜 로그 |
-| No suitable driver | Connector/J가 WEB-INF/lib에 있는지 확인; Db.open의 명시적 Driver 로딩 코드 유지 |
-| PageContext cannot be resolved | pom.xml의 JSP API provided 의존성, Maven Update, Tomcat Target Runtime 확인 |
-| UnsupportedClassVersionError | 외부 Tomcat의 JAVA_HOME/JRE_HOME도 JDK 21로 설정 |
-| 403 | 주소에서 GET으로 폼을 다시 연 뒤 제출; 토큰 없는 임의 POST 금지 |
-| 중복 아이디 | 다른 가상 아이디 사용; 성공한 회원정보는 재실행해도 남음 |
-| 검색 결과 0명 | 대소문자, 앞뒤 공백, 선택 DB와 저장값 확인; %·_는 와일드카드로 처리하지 않음 |
-| XML 외부 리소스 다운로드 비활성 경고 | Eclipse XML 검증 정책 확인; Maven 빌드 오류와 구분 |
+<table header-row="true">
+<colgroup>
+<col />
+<col width="446.00001525878906" />
+</colgroup>
+<tr>
+<td>
+현상
+</td>
+<td>
+확인·복구
+</td>
+</tr>
+<tr>
+<td>
+ERR\_CONNECTION\_REFUSED
+</td>
+<td>
+Tomcat Started 여부·8080 포트·중복 서버 확인
+</td>
+</tr>
+<tr>
+<td>
+404 /w10
+</td>
+<td>
+올바른 WAR·Context root·모듈 추가·배포 실패 로그 확인
+</td>
+</tr>
+<tr>
+<td>
+503
+</td>
+<td>
+MySQL 실행, 새 DB명, 환경변수, 기존 DB 계정 비밀번호·INSERT 권한 확인; 상세 원인은 Tomcat logs/[localhost](http://localhost) 날짜 로그
+</td>
+</tr>
+<tr>
+<td>
+No suitable driver
+</td>
+<td>
+Connector/J가 WEB-INF/lib에 있는지 확인; [Db.open](http://Db.open)의 명시적 Driver 로딩 코드 유지
+</td>
+</tr>
+<tr>
+<td>
+PageContext cannot be resolved
+</td>
+<td>
+pom.xml의 JSP API provided 의존성, Maven Update, Tomcat Target Runtime 확인
+</td>
+</tr>
+<tr>
+<td>
+UnsupportedClassVersionError
+</td>
+<td>
+외부 Tomcat의 JAVA\_HOME/JRE\_HOME도 JDK 21로 설정
+</td>
+</tr>
+<tr>
+<td>
+403
+</td>
+<td>
+주소에서 GET으로 폼을 다시 연 뒤 제출; 토큰 없는 임의 POST 금지
+</td>
+</tr>
+<tr>
+<td>
+중복 아이디
+</td>
+<td>
+다른 가상 아이디 사용; 성공한 회원정보는 재실행해도 남음
+</td>
+</tr>
+<tr>
+<td>
+검색 결과 0명
+</td>
+<td>
+대소문자, 앞뒤 공백, 선택 DB와 저장값 확인; %·\_는 와일드카드로 처리하지 않음
+</td>
+</tr>
+<tr>
+<td>
+XML 외부 리소스 다운로드 비활성 경고
+</td>
+<td>
+Eclipse XML 검증 정책 확인; Maven 빌드 오류와 구분
+</td>
+</tr>
+</table>
 
 ## 5. 평가문제 — 객관식 10문·단답형 5문
 
@@ -1352,8 +1992,7 @@ UPDATE learning_progress SET status = 'COMPLETED' WHERE user_id = 'student' AND 
 
 ### 정답·채점 기준
 
-객관식: 1② 2③ 3② 4③ 5① 6④ 7③ 8② 9① 10④.
-단답형: 1) req.getParameter("keyword"); 2) getSession(false)는 비로그인 요청에서 null일 수 있으므로 접근 전에 확인; 3) 회원 목록은 빈 검색어이면 전체 조회, 검색 시 ID·이름·반 조건, 개인 현황은 세션 user_id로 제한; 4) Tomcat 미시작 또는 다른 포트; 5) 회원가입→DB 저장 확인→서버 재시작→동일 계정 재로그인.
+객관식: 1② 2③ 3② 4③ 5① 6④ 7③ 8② 9① 10④.<br />단답형: 1) req.getParameter("keyword"); 2) getSession(false)는 비로그인 요청에서 null일 수 있으므로 접근 전에 확인; 3) 회원 목록은 빈 검색어이면 전체 조회, 검색 시 ID·이름·반 조건, 개인 현황은 세션 user\_id로 제한; 4) Tomcat 미시작 또는 다른 포트; 5) 회원가입→DB 저장 확인→서버 재시작→동일 계정 재로그인.
 
 ## 6. 학습요약
 
@@ -1366,4 +2005,4 @@ UPDATE learning_progress SET status = 'COMPLETED' WHERE user_id = 'student' AND 
 
 [최신 완성본 ZIP·WAR·한글/영문 워크북 다운로드](https://drive.google.com/drive/folders/1GQXcz8fg_u8KONSnpZHKuEK5TOznab34)
 
-검증: JDK 21 / Maven 3.9.9 / Tomcat 10.1.62 / MySQL 8.0.46, Linux에서 **53개 항목 통과**. DB·Tomcat 재시작 후 가입 계정 재로그인, 회원 검색·전체 목록, 개인 현황 분리와 실제 화면 9장을 확인했습니다. 테스트 DB 포트는 3307, 학생 기본값은 3306입니다. Windows 10과 Eclipse GUI는 직접 실행하지 않았습니다.
+이번 개정 검증: Linux / Java 21 / Tomcat 10.1.62 / MySQL 8.0.46에서 **26개 항목 통과**. 회원 0명 시작 → 웹 회원가입 → Java 자동 비밀번호 처리 → 로그인·검색 → DB·Tomcat 재시작 후 재로그인을 확인하고 화면 9장을 새로 캡처했습니다. [개정 검증 기록](https://github.com/itlects/2026-2_javaapp/blob/main/Week10/w10-mysql/docs/verification-signup.json). 기존 53개 검증 기록은 이전 구성의 기준선으로 보관합니다. Windows/Eclipse GUI는 직접 실행하지 않았습니다.
