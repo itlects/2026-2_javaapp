@@ -1,3 +1,7 @@
+> **최신 MySQL 완성 실습 / Final MySQL workbook:** [w10-mysql](w10-mysql/README.md)
+>
+> 9주차 화면을 이어 회원가입·로그인·회원 전체 목록/검색·학습 목록·대시보드를 구현합니다. 프로젝트명과 Context root는 w10입니다. `w10/`은 DB 없는 기본 예제, `learning-portal/`은 이전 로그인 전용 예제이므로 이번 완성 실습은 `w10-mysql/`을 사용하세요.
+
 # 10주차 — Servlet과 Session
 
 Windows 10 / Eclipse Enterprise 2025-09 / JDK 21 / Tomcat 10.1 / MySQL 8.0.46 / Workbench 8.0.
