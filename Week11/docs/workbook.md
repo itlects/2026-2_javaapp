@@ -1,79 +1,100 @@
-## 개발환경 및 실행 준비
+## 개발환경
 
-| 항목 | 수업 기준 |
+| 항목 | 기준 |
 |---|---|
-| 운영체제 | Windows 10, 64비트 |
-| Java | JDK 21 (Eclipse와 Tomcat 모두 동일 JDK) |
-| IDE | Eclipse IDE for Enterprise Java and Web Developers 2025-09 (4.37) |
-| DB 서버 | MySQL Community Server 8.0.46, localhost:3306 |
-| DB 도구 | MySQL Workbench 8 |
-| 웹 서버 | Apache Tomcat 10.1.x (Servlet 6.0 / JSP 3.1) |
-| 프로젝트 | Maven WAR, member-crud, UTF-8 |
-| 라이브러리 | Connector/J 9.4.0, Servlet API 6.0.0, JSTL API 3.0.0 / 구현 3.0.1 |
+| PC·IDE | Windows 10 · Eclipse Enterprise 2025-09 |
+| Java·서버 | JDK 21 · Tomcat 10.1.x |
+| DB·관리 도구 | MySQL Community Server 8.0.46 · MySQL Workbench 8 |
+| 프로젝트 | Maven WAR · `member-crud` · UTF-8 |
+| 라이브러리 | Servlet 6.0.0 · Connector/J 9.4.0 · JSTL API 3.0.0 / 구현 3.0.1 |
 
-Tomcat 10.1에서는 `jakarta.servlet.*`를 사용합니다. `javax.servlet.*` 예제를 섞지 않습니다. JDBC는 Java SE API이므로 `java.sql.*`를 그대로 사용합니다. Maven이 pom.xml의 라이브러리를 받으므로 JAR를 수동으로 중복 추가하지 않습니다.
+**접속 주소:** `http://localhost:8080/member-crud/members`  
+Servers에서 확인한 실제 Context root가 다르면 `member-crud` 부분을 그 값으로 바꿉니다. `/members`만 입력하면 앱 경로가 빠집니다.
 
-MySQL Server와 Workbench는 서로 다른 프로그램입니다. Workbench 설치만으로 DB 서버가 실행되지는 않습니다. Windows 서비스에서 MySQL80의 실행 상태를 확인하세요.
+**학습 순서:** 준비 → 전체 소스 작성 → 등록 복습 → **수정** → 검색 복습 → **삭제** → 검증.
 
-수업용 데이터는 가상 인물이며 로그인·비밀번호 기능은 포함하지 않습니다. 이 앱은 로컬 실습용입니다. 외부 서비스로 확장할 때 관리자 인증과 권한 검사를 추가하세요.
+### 10주차와 무엇이 다른가?
+
+| 구분 | 10주차에서 학습 | 11주차에서 집중 학습 |
+|---|---|---|
+| 이미 익힌 기능 | 회원가입·로그인·회원 조회·검색 | 등록·조회·검색은 짧게 복습 |
+| 새 핵심 | DAO로 DB 입출력 | **기존 회원 수정·선택한 회원 삭제** |
+| 결과 확인 | 저장·출력된 값 확인 | **수정 전후 id 비교·삭제 후 0행 확인** |
+
+이 워크북은 **별도 `member-crud` 프로젝트**입니다. 10주차의 `wb10`/`w10`/`learning-portal` 프로젝트에 코드를 섞지 않습니다. 10주차는 아이디·이름·반 중심이고, 11주차는 `id·name·email·phone` 구조입니다. `PortalDao`를 덮어쓰거나 10주차 DB에 이 SQL을 실행하지 마세요.
+
 <table-of-contents />
 
-## 완성할 프로그램
+## 구현 화면 미리보기
 
-교육센터 직원이 회원 이름·이메일·전화번호를 관리하는 로컬 웹 도구를 만듭니다. 목록에는 번호/이름/이메일/전화번호/수정/삭제가 표시되고, 위쪽에 검색창과 회원 등록 버튼이 있습니다. 등록과 수정은 같은 입력화면을 사용합니다. 검색 결과가 없으면 안내문이 나옵니다.
+아래 그림은 제공 JSP·CSS의 문구와 필드를 기준으로 만든 **화면 구성 예시**입니다. DB 실행 캡처가 아닙니다. 그림의 id=3을 코드에 고정하지 말고 **본인이 등록한 회원의 실제 id**를 사용하세요.
 
-| 화면 | 사용자가 수행하는 일 | 다음 화면 |
-|---|---|---|
-| 회원 목록 | 검색, 등록 선택, 수정 선택, 삭제 확인 | 입력 폼 또는 갱신된 목록 |
-| 회원 등록 | 이름·이메일·전화 입력 후 저장 | 새 회원이 추가된 목록 |
-| 회원 수정 | 기존 값 확인 후 전화번호 변경 | 변경된 회원 목록 |
-| 오류 안내 | 중복 이메일이나 잘못된 입력 수정 | 입력값을 유지한 폼 |
+![시작 화면: 초기 회원 목록](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week11/docs/screens/01-list.png)
 
-예상 초기 목록: 김자바(java@example.com), 이서블릿(servlet@example.com). id는 자동 증가하므로 중간 삭제 후에도 연속 번호가 아닐 수 있습니다. id가 반드시 1, 2라고 가정하지 마세요.
+<toggle>
+기존 전체 화면 모음 — 목록·등록·수정·중복 안내
 
-## 1단계. 환경과 DB 준비
+<image source="notion-file-block://119fb7dc-9ddc-433b-8095-459d269f85df/c5642b63-55c6-4d5a-b3b9-de1265f9577c?space_id=9c54d494-545a-4e4a-b3fc-6d5950da8561&name=week11-crud-screens.png">
+회원 목록·등록·수정·중복 이메일 안내의 구현 목표
+</image>
+</toggle>
+
+## 1단계. 실행 준비
+
+1. 11주차 프로젝트 ZIP을 내려받고 `Week11/member-crud`의 `pom.xml`을 확인합니다.
+2. Workbench에서 `sql/01_schema.sql`을 관리자 계정으로 실행합니다. DB 이름은 `javaapp_week11`입니다.
+3. `src/main/resources/db.properties`의 URL·계정·비밀번호를 확인합니다. **11주차는 이 파일에서 설정**하므로 10주차의 환경변수 입력을 반복하지 않습니다.
+4. Eclipse에서 Import → Maven → Existing Maven Projects로 가져오고 Maven Update를 실행합니다.
+5. Run on Server로 실행한 뒤 `http://localhost:8080/member-crud/members`에 접속합니다.
+
+**완료 확인:** 김자바·이서블릿이 보이면 초기 SELECT까지 성공했습니다. 이미 실습한 DB라면 기존 회원이 더 있을 수 있습니다.
+
+<toggle>
+처음 준비하거나 실행이 안 될 때 — JDK·Tomcat·DB·Import 상세
+
 
 ### 준비 1. JDK·Tomcat 등록
 
-1. Eclipse를 실행하고 `Window → Preferences → Java → Installed JREs → Add → Standard VM`에서 JDK 21 폴더를 등록한 뒤 기본값으로 선택합니다.
-2. `Java → Compiler`를 21로 설정합니다. `General → Workspace → Text file encoding`은 UTF-8로 지정합니다.
-3. Tomcat 10.1 Windows ZIP을 내려받아 `C:\dev\apache-tomcat-10.1`에 풉니다. `Window → Preferences → Server → Runtime Environments → Add → Apache Tomcat v10.1`에서 해당 폴더와 JDK 21을 지정합니다.
-4. `Window → Show View → Servers`를 엽니다. 서버가 없으면 새 Tomcat 10.1 서버를 만들고 Runtime을 선택합니다. Tomcat 항목이 없다면 Enterprise Java and Web Developers 배포판인지 확인합니다.
+1. Eclipse를 실행하고 <code>Window → Preferences → Java → Installed JREs → Add → Standard VM</code>에서 JDK 21 폴더를 등록한 뒤 기본값으로 선택합니다.
+2. <code>Java → Compiler</code>를 21로 설정합니다. <code>General → Workspace → Text file encoding</code>은 UTF-8로 지정합니다.
+3. Tomcat 10.1 Windows ZIP을 내려받아 <code>C:\dev\apache-tomcat-10.1</code>에 풉니다. <code>Window → Preferences → Server → Runtime Environments → Add → Apache Tomcat v10.1</code>에서 해당 폴더와 JDK 21을 지정합니다.
+4. <code>Window → Show View → Servers</code>를 엽니다. 서버가 없으면 새 Tomcat 10.1 서버를 만들고 Runtime을 선택합니다. Tomcat 항목이 없다면 Enterprise Java and Web Developers 배포판인지 확인합니다.
 
 ### 준비 2. 데이터베이스 생성
 
 1. Workbench에서 로컬 관리자 연결을 열고 Server 버전이 8.0.46인지 확인합니다.
-2. 프로젝트 `sql/01_schema.sql`을 열어 전체 실행합니다. 전용 DB `javaapp_week11`과 로컬 실습 계정 `javaapp11`이 만들어집니다. 다른 주차 DB는 삭제하지 않습니다.
+2. 프로젝트 <code>sql/01_schema.sql</code>을 열어 전체 실행합니다. 전용 DB <code>javaapp_week11</code>과 로컬 실습 계정 <code>javaapp11</code>이 만들어집니다. 다른 주차 DB는 삭제하지 않습니다.
 3. 결과에서 초기 회원 김자바와 이서블릿을 확인합니다. 처음 실행한 DB에서는 2행입니다. 재실행 시 같은 이메일은 추가하지 않습니다.
-4. `src/main/resources/db.properties`의 URL, 사용자명, 비밀번호를 SQL 계정과 맞춥니다. 기존 동명 계정이 있다면 관리자에게 비밀번호를 확인하세요. SQL 재실행만으로 기존 계정의 비밀번호가 바뀌지는 않습니다.
+4. <code>src/main/resources/db.properties</code>의 URL, 사용자명, 비밀번호를 SQL 계정과 맞춥니다. 기존 동명 계정이 있다면 관리자에게 비밀번호를 확인하세요. SQL 재실행만으로 기존 계정의 비밀번호가 바뀌지는 않습니다.
 
 ### 준비 3. Eclipse에서 프로젝트 가져오기
 
-1. ZIP 압축을 풉니다. `File → Import → Maven → Existing Maven Projects`에서 `Week11/member-crud`를 선택합니다. pom.xml이 보여야 합니다.
-2. 프로젝트 우클릭 `Maven → Update Project`를 실행합니다. 최초 실행에는 Maven Central 인터넷 연결이 필요합니다.
-3. `Properties → Java Build Path`에서 JRE System Library가 JavaSE-21인지 확인합니다. `Targeted Runtimes`에서 Tomcat 10.1을 선택합니다.
-4. `Project Facets`는 Java 21 / Dynamic Web Module 6.0으로 확인합니다. `Web Project Settings`에서 Context root를 `member-crud`로 지정합니다. 메뉴가 없으면 Maven Update 후 확인합니다.
-5. 프로젝트 우클릭 `Run As → Run on Server`로 실행하고 `http://localhost:8080/member-crud/members`를 엽니다. Servers의 Add and Remove로 앱이 추가되었는지 확인합니다.
+1. ZIP 압축을 풉니다. <code>File → Import → Maven → Existing Maven Projects</code>에서 <code>Week11/member-crud</code>를 선택합니다. pom.xml이 보여야 합니다.
+2. 프로젝트 우클릭 <code>Maven → Update Project</code>를 실행합니다. 최초 실행에는 Maven Central 인터넷 연결이 필요합니다.
+3. <code>Properties → Java Build Path</code>에서 JRE System Library가 JavaSE-21인지 확인합니다. <code>Targeted Runtimes</code>에서 Tomcat 10.1을 선택합니다.
+4. <code>Project Facets</code>는 Java 21 / Dynamic Web Module 6.0으로 확인합니다. <code>Web Project Settings</code>에서 Context root를 <code>member-crud</code>로 지정합니다. 메뉴가 없으면 Maven Update 후 확인합니다.
+5. 프로젝트 우클릭 <code>Run As → Run on Server</code>로 실행하고 <code>http://localhost:8080/member-crud/members</code>를 엽니다. Servers의 Add and Remove로 앱이 추가되었는지 확인합니다.
 6. 목록에 2명이 보이면 DB 연결과 SELECT까지 성공한 것입니다. 수정 후 브라우저만 새로고침하지 말고 필요 시 Servers → Publish를 실행합니다.
 
-명령행 Maven이 설치되어 있다면 프로젝트 폴더에서 `mvn clean package`로 WAR를 생성할 수도 있습니다. 생성된 `target/member-crud.war`를 Tomcat의 webapps에 넣는 방식과 Eclipse 서버 배포 방식 중 하나만 사용하세요.
+명령행 Maven이 설치되어 있다면 프로젝트 폴더에서 <code>mvn clean package</code>로 WAR를 생성할 수도 있습니다. 생성된 <code>target/member-crud.war</code>를 Tomcat의 webapps에 넣는 방식과 Eclipse 서버 배포 방식 중 하나만 사용하세요.
 
-## 2단계. 파일 작성 순서
 
-먼저 pom.xml과 SQL을 작성합니다. 이어 DB 설정 → DTO → 연결 도우미 → DAO → Servlet → JSP/CSS 순서로 아래 파일을 생성합니다. Java 파일은 `src/main/java/edu/week11`, JSP는 `src/main/webapp/WEB-INF/views`에 둡니다. src/main/resources 폴더가 없으면 Source Folder로 생성하세요. 아래는 생략 없는 완성 소스입니다. 파일명이 같은 코드 블록은 해당 파일 전체를 교체합니다.
+</toggle>
 
-| 순서 | 파일 | 확인 포인트 |
-|---|---|---|
-| 1 | pom.xml | Java 21, WAR, Servlet provided |
-| 2 | sql/01_schema.sql | 초기 데이터 2명 |
-| 3 | db.properties / DB.java | 로컬 계정 일치 |
-| 4 | Member.java | getter와 EL 속성 연결 |
-| 5 | MemberDao.java | 5개 메서드와 SQL 바인딩 |
-| 6 | MemberServlet.java | GET/POST 분리와 입력검증 |
-| 7 | list.jsp / form.jsp | c:out, contextPath, CSRF hidden |
-| 8 | index.jsp / web.xml / style.css | 시작 URL과 화면 스타일 |
+## 2단계. 전체 소스 작성·확인
 
-### pom.xml
+**Import한 경우:** 파일을 다시 만들지 말고, 아래 경로와 자신의 파일을 비교합니다.  
+**직접 작성하는 경우:** 빈 Maven WAR 프로젝트를 `member-crud`로 만들고 아래 12개 파일을 순서대로 작성합니다. Java 패키지는 `edu.week11`입니다. 필요한 파일만 펼쳐 전체 코드를 복사하세요.
+
+| 기능 | 찾아볼 코드 |
+|---|---|
+| 수정 폼 표시 | DAO의 `findById` → Servlet의 `case "edit"` → `form.jsp` |
+| 수정 저장 | DAO의 `update` → Servlet의 `action=save`에서 id 유무 분기 |
+| 삭제 | `list.jsp`의 POST 폼·confirm → Servlet의 `action=delete` → DAO의 `delete` |
+| 공통 | CSRF hidden 필드와 검증 코드는 유지 |
+
+<toggle heading="h3">
+2-01. pom.xml
 
 의존성을 입력한 뒤 Maven Update를 실행합니다.
 
@@ -130,8 +151,10 @@ MySQL Server와 Workbench는 서로 다른 프로그램입니다. Workbench 설�
     </build>
 </project>
 ```
+</toggle>
 
-### sql/01_schema.sql
+<toggle heading="h3">
+2-02. sql/01_schema.sql
 
 Workbench 관리자 연결에서 실행합니다.
 
@@ -158,19 +181,23 @@ WHERE NOT EXISTS (SELECT 1 FROM members WHERE email='servlet@example.com');
 SELECT * FROM members ORDER BY id;
 -- 이미 존재하는 계정의 비밀번호는 CREATE USER IF NOT EXISTS로 변경되지 않습니다.
 ```
+</toggle>
 
-### src/main/resources/db.properties
+<toggle heading="h3">
+2-03. src/main/resources/`db.properties`
 
 비밀번호를 바꿨다면 이 설정도 동일하게 변경합니다.
 
-```properties
+```javascript
 # 로컬 수업 전용 계정. 실제 서비스 비밀정보를 이 파일에 저장하지 마세요.
 db.url=jdbc:mysql://localhost:3306/javaapp_week11?connectionTimeZone=Asia/Seoul&characterEncoding=UTF-8
 db.user=javaapp11
 db.password=Local11!Change
 ```
+</toggle>
 
-### src/main/java/edu/week11/Member.java
+<toggle heading="h3">
+2-04. src/main/java/edu/week11/`Member.java`
 
 DTO에는 SQL을 넣지 않습니다.
 
@@ -197,8 +224,10 @@ public class Member {
     public String getPhone() { return phone; }
 }
 ```
+</toggle>
 
-### src/main/java/edu/week11/DB.java
+<toggle heading="h3">
+2-05. src/main/java/edu/week11/`DB.java`
 
 Connection은 DAO가 try 블록에서 닫습니다.
 
@@ -237,10 +266,12 @@ public final class DB {
     }
 }
 ```
+</toggle>
 
-### src/main/java/edu/week11/MemberDao.java
+<toggle heading="h3">
+2-06. src/main/java/edu/week11/`MemberDao.java`
 
-findAll은 검색과 목록을 겸합니다. 빈 검색어는 모든 행을 조회합니다. LIKE의 %와 _는 와일드카드로 동작합니다.
+findAll은 검색과 목록을 겸합니다. 빈 검색어는 모든 행을 조회합니다. LIKE의 %와 \_는 와일드카드로 동작합니다.
 
 ```java
 package edu.week11;
@@ -315,8 +346,10 @@ public class MemberDao {
     }
 }
 ```
+</toggle>
 
-### src/main/java/edu/week11/MemberServlet.java
+<toggle heading="h3">
+2-07. src/main/java/edu/week11/`MemberServlet.java`
 
 모든 변경 요청은 토큰을 검사합니다. 수정/삭제 대상이 없으면 404를 반환합니다.
 
@@ -448,8 +481,10 @@ public class MemberServlet extends HttpServlet {
     }
 }
 ```
+</toggle>
 
-### src/main/webapp/WEB-INF/views/list.jsp
+<toggle heading="h3">
+2-08. src/main/webapp/WEB-INF/views/list.jsp
 
 폼의 action은 contextPath를 포함해 배포 경로 변경에 대응합니다.
 
@@ -504,8 +539,10 @@ public class MemberServlet extends HttpServlet {
 </body>
 </html>
 ```
+</toggle>
 
-### src/main/webapp/WEB-INF/views/form.jsp
+<toggle heading="h3">
+2-09. src/main/webapp/WEB-INF/views/form.jsp
 
 입력 오류가 나도 member 속성으로 입력값을 유지합니다.
 
@@ -546,8 +583,10 @@ public class MemberServlet extends HttpServlet {
 </body>
 </html>
 ```
+</toggle>
 
-### src/main/webapp/index.jsp
+<toggle heading="h3">
+2-10. src/main/webapp/index.jsp
 
 루트 URL로 들어오면 목록으로 이동합니다.
 
@@ -555,8 +594,10 @@ public class MemberServlet extends HttpServlet {
 <%@ page contentType="text/html; charset=UTF-8" %>
 <% response.sendRedirect(request.getContextPath() + "/members"); %>
 ```
+</toggle>
 
-### src/main/webapp/WEB-INF/web.xml
+<toggle heading="h3">
+2-11. src/main/webapp/WEB-INF/web.xml
 
 Servlet은 annotation으로 매핑하므로 web.xml에 중복 등록하지 않습니다.
 
@@ -572,8 +613,10 @@ Servlet은 annotation으로 매핑하므로 web.xml에 중복 등록하지 않�
     </session-config>
 </web-app>
 ```
+</toggle>
 
-### src/main/webapp/style.css
+<toggle heading="h3">
+2-12. src/main/webapp/style.css
 
 CSS 저장 후 브라우저 강력 새로고침으로 적용을 확인합니다.
 
@@ -598,14 +641,30 @@ label input { display: block; width: 100%; margin-top: 8px; }
 .error { color: #b4233a; }
 @media(max-width: 700px) { main { margin: 12px; padding: 18px; overflow-x: auto; } }
 ```
+</toggle>
 
-## 3단계. 목록 → 등록
 
-1. Run on Server 후 `/member-crud/members`를 엽니다. 초기 데이터 2명이 보이는지 확인합니다.
-2. 회원 등록을 누릅니다. 이름 `박학생`, 이메일 `park@example.com`, 전화 `010-5555-6666`을 입력합니다.
-3. 저장을 누릅니다. URL이 `/members`로 돌아오고 새 회원이 목록 상단에 나타나야 합니다.
-4. 새로고침합니다. 같은 회원이 한 번 더 생기지 않아야 합니다.
-5. Workbench에서 아래 SELECT를 실행합니다. 실제 id를 결과보고서에 기록합니다.
+모든 파일을 저장하고 Maven Update → Servers의 Publish를 실행합니다. 다음 단계부터 화면을 보며 기능을 확인합니다.
+
+## 3단계. 등록·조회 복습
+
+### 3-1. 회원 등록
+
+목록의 **회원 등록**을 누르고 다음 값을 입력합니다.
+
+| 필드 | 입력값 |
+|---|---|
+| 이름 | 박학생 |
+| 이메일 | `park@example.com` |
+| 전화번호 | `010-5555-6666` |
+
+![회원 등록: 박학생 입력](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week11/docs/screens/02-register.png)
+
+### 3-2. 저장 결과 확인
+
+**저장**을 누릅니다. 목록에서 박학생의 id를 기록하고, 이 id를 이후 수정·삭제에 계속 사용합니다. 같은 이메일이 이미 있다면 기존 박학생 행을 사용하세요.
+
+![등록 결과: 박학생이 목록에 추가됨](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week11/docs/screens/03-registered.png)
 
 ```sql
 SELECT id, name, email, phone
@@ -613,68 +672,282 @@ FROM javaapp_week11.members
 WHERE email = 'park@example.com';
 ```
 
-## 4단계. 수정
+**완료 기준:** 웹과 DB의 이름·이메일·전화번호·id가 일치합니다.
 
-1. 박학생 행의 수정을 누릅니다. 기존 값 3개가 입력창에 표시됩니다.
-2. 전화번호를 `010-9999-0000`으로 변경하고 저장합니다.
-3. 같은 SELECT를 실행합니다. id와 이메일은 같고 phone만 바뀌어야 합니다.
-4. MemberDao.update의 `ps.setLong(4, m.getId())`를 확인합니다. WHERE 조건의 자리에 id가 바인딩됩니다.
+## 4단계. 핵심 — 회원 수정
 
-## 5단계. 검색과 삭제
+### 4-1. 수정할 회원의 기존 값 불러오기
 
-1. 검색창에 `박학생`을 입력합니다. 해당 회원이 표시되어야 합니다. 이메일 일부 `park@`로도 검색합니다.
-2. `없는회원XYZ`를 입력하면 조회된 회원이 없다는 문구가 나옵니다. 전체 보기를 눌러 복귀합니다.
-3. 박학생의 삭제를 누르고 먼저 취소합니다. 행이 남아 있어야 합니다.
-4. 다시 삭제를 누르고 확인합니다. 목록에서 사라지고 같은 SELECT 결과가 0행이어야 합니다.
-5. 삭제 후 새 회원을 등록했을 때 번호가 건너뛰어도 정상입니다.
+1. **박학생 행의 수정**을 누릅니다.
+2. 주소의 `action=edit&id=...`에서 본인의 id가 전달되는지 봅니다.
+3. 이름·이메일·전화번호가 입력 폼에 미리 표시되는지 확인합니다.
 
-## 6단계. 오류를 관찰하고 설명하기
+![수정 전: 기존 회원 값이 표시된 폼](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week11/docs/screens/04-edit.png)
 
-| 실험 | 입력/행동 | 예상 결과 |
+**코드 확인 위치:** `MemberServlet.doGet`의 `case "edit"` → `dao.findById(id(req))`. 조회된 DTO가 `form.jsp`의 `${member.name}` 등에 표시됩니다.
+
+### 4-2. 같은 회원의 전화번호 변경
+
+1. 이름과 이메일은 그대로 두고 전화번호만 `010-9999-0000`으로 바꿉니다.
+2. **저장**을 누릅니다.
+3. 목록에서 **id가 그대로인지**, 회원이 추가되지 않았는지, 전화번호가 바뀌었는지 확인합니다.
+
+![수정 후: 같은 id의 전화번호만 변경](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week11/docs/screens/05-updated.png)
+
+### 4-3. 수정 코드에서 세 군데 확인
+
+| 위치 | 역할 |
+|---|---|
+| `form.jsp`의 hidden id | 수정 대상 id를 POST에 포함 |
+| Servlet의 `memberId == 0 ? dao.insert(m) : dao.update(m)` | 신규 등록과 기존 회원 수정 구분 |
+| DAO의 `ps.setLong(4, m.getId())` | UPDATE의 WHERE 대상 지정 |
+
+```java
+// MemberDao.update 내부의 핵심 — 전체 메서드는 2단계 참고
+String sql = "UPDATE members SET name=?, email=?, phone=? WHERE id=?";
+// 1: 이름, 2: 이메일, 3: 전화번호, 4: 수정할 회원 id
+```
+
+### 4-4. DB 결과 확인
+
+3단계의 SELECT를 다시 실행합니다. **같은 id이고 phone만 변경**되어야 합니다. 결과를 수정 전/후 표에 기록합니다.
+
+| 항목 | 수정 전 | 수정 후 |
 |---|---|---|
-| 중복 이메일 | 다른 이름으로 java@example.com 등록 | 중복 안내, 새 행 없음, HTTP 409 |
-| 필수값 | 이름 비우기 | 브라우저 검증. 우회 요청도 서버에서 400 |
-| 잘못된 번호 | /members?action=edit&id=abc | HTTP 400 |
-| 없는 번호 | /members?action=edit&id=999999999 | 해당 id가 없다면 HTTP 404 |
-| GET 변경 시도 | /members?action=delete&id=1 | HTTP 400, 삭제되지 않음 |
-| 출력 특수문자 | 이름에 <b>테스트</b>, 새 이메일 | 굵게 처리되지 않고 글자 그대로 출력 |
-| 토큰 누락 | 개발자도구로 hidden csrf 제거 후 POST | HTTP 403 |
+| id | 실제 id 기록 | 같은 id |
+| email | `park@example.com` | 같은 이메일 |
+| phone | `010-5555-6666` | `010-9999-0000` |
 
-특수문자 출력 실험의 테스트 회원은 확인 후 삭제하세요. 실습 결과와 HTTP 상태는 브라우저 개발자도구 Network 탭에서 확인할 수 있습니다.
+## 5단계. 검색 복습
 
-## 7단계. 결과 보고서
+삭제하기 전에 검색을 확인합니다.
 
-| 질문 | 실행 근거 / 학생 답안 |
+1. 검색창에 `park@`를 넣고 **검색**을 누릅니다. 박학생만 표시되는지 확인합니다.
+2. `없는회원XYZ`를 검색합니다. 안내 문구가 나오는지 확인합니다.
+3. **전체 보기**를 눌러 전체 목록으로 돌아옵니다.
+
+![검색 예시: park@가 포함된 회원](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week11/docs/screens/08-search.png)
+
+![검색 결과가 없을 때의 안내](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week11/docs/screens/09-empty.png)
+
+## 6단계. 핵심 — 회원 삭제
+
+### 6-1. 먼저 취소하기
+
+1. 전체 목록에서 **박학생 행의 삭제**를 누릅니다.
+2. “이 회원을 삭제할까요?” 확인창에서 **취소**를 선택합니다.
+3. 박학생 행이 남아 있는지 확인합니다. DB에서 같은 이메일을 조회하면 여전히 1행이어야 합니다.
+
+![삭제 확인창: 취소와 확인의 차이](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week11/docs/screens/06-delete-confirm.png)
+
+확인창 모양과 버튼 순서는 브라우저마다 다를 수 있습니다. 취소 시에는 폼 제출을 중단합니다.
+
+### 6-2. 확인하여 삭제하기
+
+1. 다시 박학생 행의 **삭제**를 누르고 이번에는 **확인**을 선택합니다.
+2. 목록에서 박학생 행이 사라졌는지 확인합니다.
+3. Workbench에서 3단계의 SELECT를 다시 실행합니다. 결과는 **0행**이어야 합니다.
+
+![삭제 후: 선택한 박학생 행만 사라진 목록](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week11/docs/screens/07-deleted.png)
+
+### 6-3. 삭제 코드에서 세 군데 확인
+
+| 위치 | 역할 |
 |---|---|
-| 등록한 회원의 실제 id는? | |
-| 수정 전후 전화번호와 SELECT 결과는? | |
-| 삭제 성공을 0행으로 확인했는가? | |
-| DTO와 DAO에 각각 어떤 코드가 있는가? | |
-| 새로고침 때 POST가 반복되지 않는 이유는? | |
-| 검색어에 따옴표를 넣어도 SQL 구조가 바뀌지 않는 이유는? | |
-| HTML required와 서버 검증이 모두 필요한 이유는? | |
-| Connection을 Servlet 필드에 두면 어떤 문제가 생기는가? | |
+| `list.jsp`의 `onsubmit="return confirm(...)"` | 취소 시 전송 중단 |
+| hidden `action=delete`, `id`, `csrf` | 삭제 작업·대상·토큰을 POST로 전달 |
+| DAO의 `DELETE FROM members WHERE id=?` | 선택한 id의 회원만 삭제 |
 
-제출 체크: 프로젝트 ZIP(pom.xml, src, sql), CRUD 화면 4장 이상, Workbench 검증 결과, 위 질문 답변. target 및 Eclipse 개인 설정은 ZIP에서 제외해도 됩니다.
+```java
+// MemberDao.delete 내부의 핵심
+PreparedStatement ps = con.prepareStatement(
+    "DELETE FROM members WHERE id=?");
+ps.setLong(1, id);
+// 실제 코드에서는 try-with-resources로 자원을 닫습니다.
+```
 
-## 심화 과제
+**완료 기준:** 취소하면 회원 유지, 확인하면 해당 회원만 삭제. 다른 회원은 그대로 남습니다. 번호가 중간에 비는 것은 정상입니다.
 
-기본 CRUD를 모두 확인한 학생은 가입일 created_at을 DTO와 SELECT에 추가하여 목록에 출력하세요. 수정/삭제 SQL은 기존대로 유지합니다. DB의 timestamp와 Java 타입 간 매핑을 설명하고 기존 기능이 계속 동작하는지 확인합니다.
+## 7단계. 입력 오류 확인
 
-## 오류 해결
+회원 등록 화면에서 이름 `중복확인`, 이메일 `java@example.com`, 전화번호 `010-7777-8888`을 입력하고 저장합니다. 초기 회원과 이메일이 같으므로 오류 안내가 나와야 합니다.
 
-| 증상 | 확인 및 해결 |
+![중복 이메일: 오류 안내와 입력값 유지](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week11/docs/screens/10-duplicate.png)
+
+| 실험 | 예상 결과 |
 |---|---|
-| 404 /member-crud/members | 앱이 서버에 추가되었는지, Context root와 @WebServlet 경로 확인 |
-| javax.servlet 관련 컴파일 오류 | import를 jakarta.servlet로 통일, Tomcat 10.1 Runtime 확인 |
-| JRE 21 오류 / class version 오류 | Eclipse 실행 JDK와 서버 Runtime JDK를 모두 21로 지정 |
-| Driver 클래스 없음 | Maven Update, Deployment Assembly의 Maven Dependencies, WAR의 WEB-INF/lib 확인 |
-| Communications link failure | MySQL80 서비스, 3306 포트, db.url 확인 |
-| Access denied | db.properties와 SQL 계정/비밀번호/호스트 확인 |
-| Public Key Retrieval is not allowed | 로컬 실습 계정 연결 설정 확인. 로컬에서만 db.url 끝에 &allowPublicKeyRetrieval=true&sslMode=DISABLED를 추가하여 재배포할 수 있음. 외부 서버에서는 TLS 설정 사용 |
-| Table doesn't exist | javaapp_week11 선택 및 01_schema.sql 실행 확인 |
-| JSTL 태그를 못 찾음 | jakarta.tags.core URI와 JSTL API/구현 두 의존성 확인 |
-| 한글 깨짐 | 파일 UTF-8, JSP page 지시자, 요청 파라미터 읽기 전 setCharacterEncoding 확인 |
-| 403 | 같은 브라우저에서 입력화면을 다시 열어 CSRF 토큰과 세션 재발급 |
-| 409 | 중복 이메일을 고친 뒤 다시 저장 |
-| Maven 다운로드 실패 | 네트워크와 프록시 설정 확인 후 Maven Update. 이것은 Java 코드 오류와 구분 |
+| 기존 이메일로 등록 | 오류 안내, 입력값 유지, 새 회원 생성 안 됨 |
+| 이름을 비우고 저장 | 필수 입력 안내 |
+| `?action=edit&id=abc`로 접속 | HTTP 400 |
+| `?action=edit&id=999999999`로 접속 | 해당 id가 없다면 HTTP 404 |
+
+<toggle>
+선택 검증 — POST·출력·토큰
+
+- `?action=delete&id=번호`로 GET 접근: 400, 삭제되지 않음.
+- 이름에 `<b>테스트</b>`를 등록: 태그가 적용되지 않고 글자 그대로 출력.
+- CSRF hidden 필드를 제거한 POST: 403.
+- 상태 코드는 개발자도구 Network에서 확인. 테스트 회원은 실험 후 삭제.
+</toggle>
+
+## 8단계. 실습 결과 제출
+
+**제출물:** 프로젝트 ZIP(`target` 제외)과 결과보고서. 아래 표는 본인의 화면과 SELECT 결과를 보고 작성합니다.
+
+| 확인 항목 | 실제 실행 결과 |
+|---|---|
+| 수정한 회원 id | |
+| 수정 전 전화번호 | |
+| 수정 후 전화번호 | |
+| 수정 전후 id가 같은가? | |
+| 삭제 취소 후 SELECT 행 수 | |
+| 삭제 확인 후 SELECT 행 수 | |
+| 중복 이메일 입력 시 표시된 문구 | |
+
+**첨부 화면:** 수정 전·수정 후·삭제 확인·삭제 후, Workbench의 SELECT 결과. 학번·성명과 사용 환경을 적습니다. 실제 개인정보와 개인 비밀번호는 제외합니다.
+
+<toggle>
+추가 복습 질문·심화 과제
+
+- DTO와 DAO의 역할은 무엇인가?
+- 저장 후 redirect하는 이유는 무엇인가?
+- `WHERE id=?`가 빠지면 어떤 문제가 생기는가?
+- Connection을 Servlet 필드로 공유하지 않는 이유는 무엇인가?
+- 심화: `created_at`을 DTO와 SELECT에 추가하고 목록에 표시하기. 기존 CRUD도 다시 확인하기.
+</toggle>
+
+<toggle>
+실행 오류가 있을 때만 펼치기
+
+<table header-row="true">
+<colgroup>
+<col />
+<col width="408" />
+</colgroup>
+<tr>
+<td>
+증상
+</td>
+<td>
+확인 및 해결
+</td>
+</tr>
+<tr>
+<td>
+404 /member-crud/members
+</td>
+<td>
+앱이 서버에 추가되었는지, Context root와 @WebServlet 경로 확인
+</td>
+</tr>
+<tr>
+<td>
+javax.servlet 관련 컴파일 오류
+</td>
+<td>
+import를 jakarta.servlet로 통일, Tomcat 10.1 Runtime 확인
+</td>
+</tr>
+<tr>
+<td>
+JRE 21 오류 / class version 오류
+</td>
+<td>
+Eclipse 실행 JDK와 서버 Runtime JDK를 모두 21로 지정
+</td>
+</tr>
+<tr>
+<td>
+Driver 클래스 없음
+</td>
+<td>
+Maven Update, Deployment Assembly의 Maven Dependencies, WAR의 WEB-INF/lib 확인
+</td>
+</tr>
+<tr>
+<td>
+Communications link failure
+</td>
+<td>
+MySQL80 서비스, 3306 포트, db.url 확인
+</td>
+</tr>
+<tr>
+<td>
+Access denied
+</td>
+<td>
+[db.properties](http://db.properties)와 SQL 계정/비밀번호/호스트 확인
+</td>
+</tr>
+<tr>
+<td>
+Public Key Retrieval is not allowed
+</td>
+<td>
+로컬 실습 계정 연결 설정 확인. 로컬에서만 db.url 끝에 &allowPublicKeyRetrieval=true&sslMode=DISABLED를 추가하여 재배포할 수 있음. 외부 서버에서는 TLS 설정 사용
+</td>
+</tr>
+<tr>
+<td>
+Table doesn't exist
+</td>
+<td>
+javaapp\_week11 선택 및 01\_schema.sql 실행 확인
+</td>
+</tr>
+<tr>
+<td>
+JSTL 태그를 못 찾음
+</td>
+<td>
+jakarta.tags.core URI와 JSTL API/구현 두 의존성 확인
+</td>
+</tr>
+<tr>
+<td>
+한글 깨짐
+</td>
+<td>
+파일 UTF-8, JSP page 지시자, 요청 파라미터 읽기 전 setCharacterEncoding 확인
+</td>
+</tr>
+<tr>
+<td>
+403
+</td>
+<td>
+같은 브라우저에서 입력화면을 다시 열어 CSRF 토큰과 세션 재발급
+</td>
+</tr>
+<tr>
+<td>
+409
+</td>
+<td>
+중복 이메일을 고친 뒤 다시 저장
+</td>
+</tr>
+<tr>
+<td>
+Maven 다운로드 실패
+</td>
+<td>
+네트워크와 프록시 설정 확인 후 Maven Update. 이것은 Java 코드 오류와 구분
+</td>
+</tr>
+</table>
+</toggle>
+
+## 자료와 프로젝트
+
+<mention url="https://app.notion.com/p/412b2e6bf807801aa5ccce44158a4e0e">11주차 강의자료</mention>
+
+- [GitHub Week11](https://github.com/itlects/2026-2_javaapp/tree/main/Week11)
+- [Drive 자료 폴더](https://drive.google.com/drive/folders/1XAqkB-R_ZUeos06J5yQNNOZSAU2HqoI9)
+- [프로젝트 ZIP](https://drive.google.com/file/d/10dXeDe3epESZrhC_rTzWPlIdEmixGNgu/view)
+<toggle>
+교수자 참고 — 기존 검증 범위
+
+기존 기록상 Java 21 컴파일과 Tomcat 10.1.61 입력화면·입력검증 등 10개 검사는 통과했습니다. MySQL CRUD 전체와 Maven WAR 빌드, Windows/Eclipse 실행은 당시 환경 제한으로 미검증입니다. 아래 이미지는 **소스의 문구·필드·색상을 기준으로 만든 화면 구성 예시**이며 DB 실행 증거가 아닙니다. 실제 수업 결과는 Workbench 조회로 확인합니다.
+</toggle>
