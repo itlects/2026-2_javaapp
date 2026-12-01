@@ -48,3 +48,4 @@ public class LoginServlet extends HttpServlet {
         Web.redirect(req, resp, "/dashboard");
     }
 }
+

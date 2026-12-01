@@ -124,3 +124,4 @@ public final class PortalDao {
         return rows;
     }
 }
+

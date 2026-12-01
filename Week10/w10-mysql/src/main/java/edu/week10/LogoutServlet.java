@@ -20,3 +20,4 @@ public class LogoutServlet extends HttpServlet {
         Web.redirect(req, resp, "/login");
     }
 }
+

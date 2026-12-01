@@ -2,10 +2,10 @@
     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>edu.week10</groupId>
-    <artifactId>w10</artifactId>
+    <artifactId>w10_wb</artifactId>
     <version>1.0.0</version>
     <packaging>war</packaging>
-    <name>w10</name>
+    <name>w10_wb</name>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -39,3 +39,4 @@
         </plugins>
     </build>
 </project>
+

@@ -59,3 +59,4 @@ public class SignupServlet extends HttpServlet {
         req.getRequestDispatcher("/WEB-INF/views/signup.jsp").forward(req, resp);
     }
 }
+

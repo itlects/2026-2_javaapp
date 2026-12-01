@@ -28,3 +28,4 @@ public final class Web {
         resp.sendRedirect(req.getContextPath() + path);
     }
 }
+
