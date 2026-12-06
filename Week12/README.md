@@ -1,6 +1,8 @@
 # Week12 — MVC 게시판·검색·페이지 이동
 
-- Lecture12.md: 6개 목차의 강의자료
+- Lecture12.md: 6개 목차의 강의자료 (Model 1 → MVC, 요청 분기·프론트 컨트롤러, 검색·페이징)
+- Lecture12_EN.md: 영문 강의자료
+- slides/: 강의 슬라이드 pptx (국문, 영문 _EN)
 - Workbook12.md: 파일별 전체 코드와 단계별 실습
 - Assessment12.md: 객관식 10문제, 단답형 5문제 및 해설
 - README_DEVELOPER.md: 환경·설치·빌드

@@ -21,7 +21,18 @@ Tomcat 10.1의 jakarta.servlet을 사용한다. javax.servlet 예제를 혼합�
 
 강의계획의 Lect12 「MVC 구조를 적용한 웹 애플리케이션 구현」을 학과 공지 게시판으로 실습한다. 게시판 또는 상품관리 프로젝트 중 게시판을 선택했다.
 
-- JSP, Servlet, DAO의 책임을 구분하고 요청부터 응답까지 설명한다.
+### 11주차와 무엇이 다른가?
+
+|구분|11주차 (회원관리 CRUD)|12주차 (학과 공지 게시판)|
+|---|---|---|
+|구조|Servlet–DAO–JSP 구조를 이름 없이 사용|같은 구조를 **MVC(Model 2)** 로 이름 붙여 설명하고 Model 1과 비교|
+|요청 처리|action 분기로 등록·수정·삭제|action 분기를 **프론트 컨트롤러**로 이해하고 Spring MVC와 대응|
+|목록|이름·이메일 검색 (전체 결과를 한 번에 표시)|**검색 + 페이징** (COUNT, LIMIT/OFFSET, 검색 조건 유지)|
+|화면|목록·입력 폼|목록·**상세**·작성|
+|복습으로 다루는 것|—|PreparedStatement, forward/redirect·PRG, c:out, CSRF|
+
+- Model 1과 MVC(Model 2)의 차이를 설명하고, JSP에 섞인 SQL을 Servlet·DAO로 분리할 수 있다.
+- JSP, Servlet, DAO의 책임을 구분하고, 요청 분기부터 응답까지 설명하며 13주차 Spring MVC와 대응시킬 수 있다.
 - JDBC PreparedStatement로 제목 검색 및 전체 건수 조회를 구현한다.
 - LIMIT/OFFSET을 사용해 한 페이지에 5건을 표시한다.
 - 검색어를 유지하며 페이지 및 상세 화면을 이동한다.
@@ -29,16 +40,30 @@ Tomcat 10.1의 jakarta.servlet을 사용한다. javax.servlet 예제를 혼합�
 
 |수업 구간|내용|분|
 |---|---|---|
-|도입|기존 JSP/JDBC 복습, 완성 화면 확인|15|
-|이론|MVC와 요청 흐름, 검색·페이징|30|
-|예제|SQL, DTO, DAO 읽기 및 실행|35|
-|실습|Servlet/JSP 연결, 검색·상세·등록 검증|55|
-|확장 과제|작성자 검색 설계·적용|25|
+|도입|11주차와 비교, 완성 화면 확인|10|
+|이론|Model 1과 MVC, 요청 분기, 검색·페이징|35|
+|예제|Model 1 → MVC 리팩터링, SQL·DAO·Page 읽기 및 실행|40|
+|실습|Servlet/JSP 연결, 검색·상세·등록 검증, MVC 위반 찾기|55|
+|확장 과제|작성자 검색 설계·적용|20|
 |평가·정리|평가문제 및 결과 점검|20|
 
 ## 2. 이론
 
-### 2.1 MVC의 책임
+### 2.1 Model 1과 Model 2(MVC)
+
+Model 1은 JSP 하나가 요청 파라미터 읽기, SQL 실행, HTML 출력을 모두 맡는 구조다. 작은 화면은 빨리 만들 수 있지만, 검색·페이징·상세·등록이 늘어나면 JSP 안에 Java 코드와 SQL이 뒤섞여 수정과 재사용이 어렵다. 같은 SQL을 다른 화면에서 다시 쓰기도 어렵다.
+
+Model 2(MVC)는 요청을 받는 Controller(Servlet), 데이터를 다루는 Model(DTO·DAO), 화면만 만드는 View(JSP)로 나눈다. 11주차 회원관리 프로젝트도 이미 이 구조였다. 이번 주에는 그 구조에 MVC라는 이름을 붙이고, Model 1 코드를 MVC로 나누는 과정을 직접 확인한다.
+
+|구분|Model 1|Model 2 (MVC)|
+|---|---|---|
+|요청 진입|각 JSP 주소로 직접|하나의 Servlet(/board)으로|
+|SQL 위치|JSP 안의 스크립틀릿|DAO|
+|화면 출력|JSP (Java 코드와 섞임)|JSP (EL/JSTL만)|
+|기능 추가 시|JSP가 계속 비대해짐|해당 계층 파일만 수정|
+|다음 단계|—|13주차 Spring MVC로 그대로 확장|
+
+### 2.2 MVC의 책임
 
 |역할|실제 파일|담당|피해야 할 일|
 |---|---|---|---|
@@ -59,13 +84,27 @@ flowchart TD
   E --> A
 ```
 
-### 2.2 forward와 redirect
-
-forward는 같은 요청을 JSP로 넘기므로 request.setAttribute 값이 유지된다. 주소창은 /board 그대로다. redirect는 브라우저가 새 GET 요청을 보내므로 request 속성이 사라진다. 등록 POST → DB INSERT → redirect → 목록 GET을 PRG라고 하며 새로고침에 의한 중복 등록을 줄인다. 동시에 두 번 제출하는 상황까지 막는 것은 별도 과제다.
-
 JSP는 WEB-INF/views에 두어 URL로 직접 실행할 수 없게 한다. 모든 화면 진입은 Servlet을 통한다. index.jsp의 리다이렉트 한 줄을 제외한 View에서는 스크립틀릿을 쓰지 않는다.
 
-### 2.3 검색 조건과 바인딩
+### 2.3 요청 분기와 프론트 컨트롤러
+
+BoardServlet은 /board 한 주소로 들어오는 모든 요청을 받아 action 파라미터로 처리를 나눈다. 이렇게 하나의 진입점이 요청을 받아 알맞은 처리와 화면으로 보내는 구조를 프론트 컨트롤러라고 한다. Spring MVC에서는 DispatcherServlet이 이 역할을 맡고, 개발자는 분기 대신 매핑 애너테이션을 작성한다.
+
+|요청|BoardServlet 분기|결과|13주차 Spring MVC 대응|
+|---|---|---|---|
+|GET /board?keyword=…&page=…|case "", "list"|list.jsp로 forward|@GetMapping("/board")|
+|GET /board?action=detail&id=…|case "detail"|detail.jsp로 forward|@GetMapping("/board/{id}")|
+|GET /board?action=new|case "new"|form.jsp로 forward|@GetMapping("/board/new")|
+|POST /board (action=create)|doPost|/board로 redirect|@PostMapping("/board")|
+
+|Servlet MVC (12주차)|Spring MVC (13주차)|
+|---|---|
+|switch(action) 분기|메서드별 @GetMapping/@PostMapping|
+|req.setAttribute("posts", …)|model.addAttribute("posts", …)|
+|view(req, resp, "list")|return "list";|
+|PostDAO 직접 생성|스프링이 객체를 만들어 주입 (14주차 Service 계층 추가)|
+
+### 2.4 검색 조건과 바인딩
 
 ```sql
 SELECT COUNT(*)
@@ -81,7 +120,7 @@ LIMIT ? OFFSET ?;
 
 keyword=MVC이면 첫 번째 ?에 %MVC%를 바인딩한다. PreparedStatement는 입력을 SQL 문법이 아닌 값으로 전달한다. %, _는 LIKE의 특별 문자이므로 예제에서는 !로 이스케이프해 문자 그대로 검색한다. 전체 건수와 목록에 같은 WHERE 조건을 사용해야 페이지 수가 일치한다. 빈 검색어의 패턴 %%는 전체 목록이다. 선행 % 검색은 데이터가 커지면 일반 인덱스 활용이 어려우며 이번 실습은 소규모 데이터가 대상이다.
 
-### 2.4 페이지 계산
+### 2.5 페이지 계산
 
 pageSize=5, totalPages=max(1, ceil(totalCount / 5.0)), offset=(page-1)×5다. 빈 검색 결과도 UI에서는 1/1페이지로 표시한다. page가 누락·음수·문자·범위 초과이면 Page 클래스가 유효한 범위로 보정한다.
 
@@ -95,11 +134,17 @@ pageSize=5, totalPages=max(1, ceil(totalCount / 5.0)), offset=(page-1)×5다. �
 
 ORDER BY id DESC는 순서를 고정한다. 새 글이 추가되면 다음 조회 결과는 바뀔 수 있다. GET 검색 폼은 page=1로 초기화하며, 페이지 링크에는 keyword와 page를 함께 전달한다. c:url/c:param은 한글·공백·& 등의 검색어를 URL에 맞게 인코딩한다.
 
-### 2.5 요청 범위와 출력 처리
+### 2.6 요청 범위와 Servlet의 상태
 
 request 속성은 한 번의 목록/상세 응답에 사용한다. session에는 등록 폼의 CSRF 토큰만 둔다. Servlet 인스턴스는 여러 요청이 공유하므로 검색어·Connection·목록을 인스턴스 필드에 보관하지 않는다. 예제의 DAO는 상태가 없고 JDBC 객체는 메서드 지역변수다.
 
+<toggle>
+복습 — 10·11주차에서 다룬 forward/redirect·PRG·출력 처리
+
+forward는 같은 요청을 JSP로 넘기므로 request.setAttribute 값이 유지된다. 주소창은 /board 그대로다. redirect는 브라우저가 새 GET 요청을 보내므로 request 속성이 사라진다. 등록 POST → DB INSERT → redirect → 목록 GET을 PRG라고 하며 새로고침에 의한 중복 등록을 줄인다. 동시에 두 번 제출하는 상황까지 막는 것은 별도 과제다.
+
 출력하는 사용자 문자열은 c:out으로 HTML 이스케이프한다. SQL 바인딩은 SQL 주입 대응이고, HTML 이스케이프는 브라우저 스크립트 실행 방지다. 입력 길이는 HTML 속성과 서버 양쪽에서 검사한다. 날짜는 DB 저장 값을 그대로 표시하며 운영 시간대 정책은 확장 주제다.
+</toggle>
 
 ## 3. 예제
 
@@ -118,7 +163,38 @@ request 속성은 한 번의 목록/상세 응답에 사용한다. session에는
 |src/main/webapp/WEB-INF/views/*.jsp|목록·상세·작성 화면|
 |src/main/webapp/style.css|공통 화면 스타일|
 
-### 3.2 단계별 예제: DB에서 2페이지 조회
+### 3.2 단계별 예제: Model 1 → MVC 리팩터링
+
+아래는 설명용 나쁜 예시다. 프로젝트에 넣거나 실행하지 않는다. JSP 하나가 파라미터 읽기, DB 연결, SQL 실행, 출력을 모두 한다.
+
+```html
+<%-- list_model1.jsp : Model 1 방식 (설명용) --%>
+<%@ page import="java.sql.*" %>
+<%
+  String keyword = request.getParameter("keyword");                 // ① 요청 처리
+  try (Connection con = DriverManager.getConnection(url, user, pw); // ② DB 연결
+       PreparedStatement ps = con.prepareStatement(
+         "SELECT id, title FROM posts WHERE title LIKE ? ORDER BY id DESC")) {
+    ps.setString(1, "%" + keyword + "%");                           // ③ SQL 실행
+    ResultSet rs = ps.executeQuery();
+    while (rs.next()) {
+%>
+  <tr><td><%= rs.getInt("id") %></td><td><%= rs.getString("title") %></td></tr>
+<%  }
+  }
+%>
+```
+
+문제점: keyword가 없으면 "%null%"로 검색된다. 제목을 이스케이프 없이 출력한다. DB 접속 정보가 화면 파일에 있다. 여기에 COUNT와 페이징까지 넣으면 JSP가 감당하기 어려워진다.
+
+|Model 1 코드|옮겨갈 곳 (MVC)|
+|---|---|
+|① request.getParameter, 빈 값 처리, 길이 검사|BoardServlet (Controller)|
+|② DriverManager.getConnection|DB.java + db.properties (Model)|
+|③ SQL 실행과 결과 담기|PostDAO.findAll → List<Post> (Model)|
+|<%= rs.getString("title") %>|list.jsp의 c:forEach + c:out (View)|
+
+### 3.3 단계별 예제: DB에서 2페이지 조회
 
 Workbench에서 01_schema.sql, 02_seed.sql 순으로 실행한다. seed는 빈 테이블에서 한 번만 실행한다.
 
@@ -134,7 +210,7 @@ LIMIT 5 OFFSET 5;
 
 기대 결과는 total=23, 검색 2페이지의 id=13,11,9,7,5다. 초기 데이터에서 홀수 번호의 제목에 MVC가 포함된다. 이미 등록한 글이 있다면 기준 결과가 달라진다.
 
-### 3.3 단계별 예제: Controller에서 View로 전달
+### 3.4 단계별 예제: Controller에서 View로 전달
 
 ```java
 String keyword = text(req, "keyword");
@@ -151,7 +227,7 @@ view(req, resp, "list");
 
 이 코드는 BoardServlet의 목록 분기에서 실행된다. PostDAO는 데이터를 반환하고 JSP 선택은 Controller가 수행한다. 전체 실행 소스는 하위 워크북에 파일 단위로 모두 제시한다.
 
-### 3.4 단계별 예제: 검색어를 유지하는 페이지 링크
+### 3.5 단계별 예제: 검색어를 유지하는 페이지 링크
 
 ```jsp
 <c:url var="pageUrl" value="/board">
@@ -177,6 +253,7 @@ n은 list.jsp의 c:forEach에서 제공하는 페이지 번호다. 단독 복사
 6. 상세를 연 뒤 목록으로 돌아와 검색 상태가 유지되는지 확인한다.
 7. 새 공지를 등록하고 새로고침하여 중복 등록 여부를 확인한다.
 8. 없는 검색어·잘못된 page·없는 id의 처리를 확인한다.
+9. 3.2의 Model 1 예시에서 MVC 위반 지점을 찾아, 각각 어느 파일로 옮겨야 하는지 표시한다.
 
 ### 4.2 제출 과제: 작성자 검색 추가
 
@@ -199,15 +276,15 @@ n은 list.jsp의 c:forEach에서 제공하는 페이지 번호다. 단독 복사
 ### 객관식: 각 문항에서 가장 알맞은 답 하나를 고르시오.
 
 1. MVC에서 HTTP 입력을 읽고 화면을 선택하는 구성요소는? ① JSP ② Servlet Controller ③ DB 테이블 ④ CSS
-2. DAO의 주된 책임은? ① HTML 배치 ② 버튼 색 지정 ③ SQL 실행과 데이터 반환 ④ 주소창 변경
+2. Model 1 구조의 문제점으로 옳은 것은? ① Servlet이 필요 없어 확장이 쉽다 ② 화면·SQL·분기가 한 JSP에 섞여 수정과 재사용이 어렵다 ③ SQL 주입이 원천 차단된다 ④ 페이징이 자동으로 처리된다
 3. request 속성을 유지하면서 JSP로 이동하는 방법은? ① forward ② redirect ③ 새 브라우저 ④ DB 재접속
 4. 한 페이지 5건일 때 3페이지의 OFFSET은? ① 3 ② 5 ③ 10 ④ 15
 5. 검색 결과 12건, 크기 5일 때 페이지 수는? ① 2 ② 3 ③ 5 ④ 12
 6. 검색 결과의 페이지 수를 구할 COUNT 쿼리는? ① 검색 조건 없는 COUNT ② 목록과 같은 WHERE를 적용한 COUNT ③ 항상 5 ④ 현재 페이지 행 수
-7. SQL 값에 사용자 입력을 전달하는 적절한 방법은? ① 문자열 덧붙이기 ② JSP에 SQL 작성 ③ PreparedStatement 바인딩 ④ CSS 인코딩
+7. 다음 중 MVC 위반은? ① list.jsp에서 PreparedStatement 실행 ② BoardServlet이 PostDAO 호출 ③ JSP가 EL로 목록 출력 ④ PostDAO가 List<Post> 반환
 8. 등록 후 redirect의 주된 목적은? ① 비밀번호 암호화 ② 새로고침으로 인한 POST 재전송 감소 ③ SQL 정렬 ④ 페이지 수 증가
-9. 사용자 제목을 안전하게 출력하는 JSTL 태그는? ① c:out ② c:redirect ③ c:import ④ c:remove
-10. Tomcat 10.1용 Servlet import는? ① javax.servlet ② java.servlet ③ jakarta.servlet ④ mysql.servlet
+9. 검색어에 &나 한글이 있어도 페이지 링크가 깨지지 않게 값을 인코딩하는 JSTL 태그는? ① c:out ② c:param ③ c:if ④ c:remove
+10. BoardServlet의 case "list" 분기처럼 요청 주소를 처리 메서드에 연결하는 Spring MVC의 요소는? ① @GetMapping ② @Entity ③ @Test ④ @Value
 
 ### 단답형
 
@@ -220,15 +297,17 @@ n은 list.jsp의 c:forEach에서 제공하는 페이지 번호다. 단독 복사
 <toggle>
 정답 및 해설 — 풀이 후 확인
 
-1② 입력 검증과 화면 선택은 Controller의 역할이다. 2③ DB 접근을 모은다. 3① 동일 요청을 사용한다. 4③ (3-1)×5=10. 5② 올림하여 3. 6② 조건이 일치해야 한다. 7③ 입력을 값으로 바인딩한다. 8② PRG 패턴이다. 9① HTML 문자를 이스케이프한다. 10③ Jakarta 패키지다.
+1② 입력 검증과 화면 선택은 Controller의 역할이다. 2② Model 1은 화면·SQL·분기가 한 파일에 섞인다. 3① 동일 요청을 사용한다. 4③ (3-1)×5=10. 5② 올림하여 3. 6② 조건이 일치해야 한다. 7① View에서 SQL을 실행하면 MVC 위반이다. 8② PRG 패턴이다. 9② c:url 안의 c:param이 값을 URL 인코딩한다. 10① 요청 매핑 애너테이션이다.
 
 11. Model=Post/PostDAO, View=list.jsp, Controller=BoardServlet. 12. 5페이지, OFFSET 20, 3건. 13. 다음 페이지에서 전체 목록으로 바뀌거나 검색 상태가 사라진다. 14. 외부 직접 접근을 막고 Controller가 전달한 데이터로 화면을 구성하기 위해서다. 15. 각각 1페이지, 1페이지, 5페이지로 보정한다.
 </toggle>
 
 ## 6. 학습요약
 
-MVC는 화면·요청·데이터의 책임을 분리한다. Servlet은 DAO의 결과를 request 속성에 저장하고 JSP로 forward한다. DAO는 같은 검색 조건으로 COUNT와 목록을 조회한다. Page는 페이지 수와 OFFSET을 계산한다. JSP는 EL/JSTL로 화면을 만들고 페이지 링크에 검색 조건을 유지한다. 등록 후에는 redirect로 목록을 새로 요청한다.
+MVC는 화면·요청·데이터의 책임을 분리한다. Model 1처럼 JSP 하나에 SQL과 화면을 섞지 않고, 하나의 Servlet이 요청을 받아 action으로 분기한다. Servlet은 DAO의 결과를 request 속성에 저장하고 JSP로 forward한다. DAO는 같은 검색 조건으로 COUNT와 목록을 조회한다. Page는 페이지 수와 OFFSET을 계산한다. JSP는 EL/JSTL로 화면을 만들고 페이지 링크에 검색 조건을 유지한다. 등록 후에는 redirect로 목록을 새로 요청한다.
 
 완료 기준: 23건 목록, MVC 검색 12건, 검색 상태를 유지하는 2페이지, 상세복귀, 새 글 등록, 빈 결과와 잘못된 페이지 처리까지 직접 설명하고 재현할 수 있다.
+
+다음 주(13주차)에는 같은 구조를 Spring MVC의 Controller·View·Mapping으로 구현한다. 이번 주의 switch(action) 분기가 @GetMapping으로, req.setAttribute가 model.addAttribute로 바뀐다.
 
 공식 참고: [Tomcat 10.1 문서](https://tomcat.apache.org/tomcat-10.1-doc/), [Tomcat 10.1 마이그레이션](https://tomcat.apache.org/migration-10.1.html), [Connector/J Maven 설정](https://dev.mysql.com/doc/connector-j/en/connector-j-installing-maven.html).
