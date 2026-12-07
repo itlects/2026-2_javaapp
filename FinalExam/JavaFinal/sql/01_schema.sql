@@ -1,8 +1,8 @@
 -- 기말고사 문항 2.1: /* ▶ 2.1 ① */ ~ /* ▶ 2.1 ③ */ 빈칸을 채운 뒤 MySQL Workbench의 root 연결에서 한 번 실행합니다.
 -- 기존 DB는 삭제하지 않습니다.
-CREATE DATABASE IF NOT EXISTS javaapp_week11
+CREATE DATABASE IF NOT EXISTS javaapp_final
     CHARACTER SET /* ▶ 2.1 ① */ COLLATE utf8mb4_0900_ai_ci;
-USE javaapp_week11;
+USE javaapp_final;
 CREATE TABLE IF NOT EXISTS members (
     id BIGINT NOT NULL /* ▶ 2.1 ② */ PRIMARY KEY,
     name VARCHAR(50) NOT NULL,

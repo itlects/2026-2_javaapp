@@ -34,7 +34,7 @@ public class MemberDao {
 
     public int insert(Member m) throws SQLException {
         String sql = "INSERT INTO members(name, email, phone) VALUES (?, ?, ?)";
-        // ▶ 2.4 ⑤ (직접 작성) DB 연결과 PreparedStatement 준비 → ? 1·2·3에 이름·이메일·전화번호 바인딩 → executeUpdate() 결과 반환
+        // ▶ 2.4 ④ (직접 작성) DB 연결과 PreparedStatement 준비 → ? 1·2·3에 이름·이메일·전화번호 바인딩 → executeUpdate() 결과 반환
     }
 
     public int update(Member m) throws SQLException {
@@ -51,7 +51,7 @@ public class MemberDao {
 
     public int delete(long id) throws SQLException {
         try (Connection con = DB.open();
-             PreparedStatement ps = con.prepareStatement("/* ▶ 2.4 ④ */")) {
+             PreparedStatement ps = con.prepareStatement("DELETE FROM members WHERE id=?")) {
             ps.setLong(1, id);
             return ps.executeUpdate();
         }
