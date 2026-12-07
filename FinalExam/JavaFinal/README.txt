@@ -4,7 +4,7 @@ JavaFinal 제공 프로젝트 (2026-2 JAVA응용 기말고사)
 2. Eclipse: File > Import > Maven > Existing Maven Projects > JavaFinal 폴더 선택 > Finish
 3. 프로젝트 우클릭 > Maven > Update Project
 4. Properties > Targeted Runtimes: Apache Tomcat v10.1 선택
-5. sql/01_schema.sql의 ①②③을 완성하여 Workbench 관리자(root) 연결에서 실행 (문항 2.1)
+5. sql/01_schema.sql의 ①②③을 완성하여 Workbench root 연결에서 실행 (문항 2.1)
 6. 시험지 문항의 코드를 각 파일의 ▶ 자리에 작성합니다.
 7. Run As > Run on Server > Tomcat 10.1
    접속 주소: http://localhost:8080/JavaFinal/members

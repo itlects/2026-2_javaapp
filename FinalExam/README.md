@@ -15,7 +15,8 @@
 3. 프로젝트 우클릭 → **Maven → Update Project** (Alt+F5)
 4. **Properties → Targeted Runtimes**에서 Apache Tomcat v10.1 선택
 5. Problems 창에서 **Errors 0**을 확인합니다.
-6. 이후 시험지의 지시문을 따라 진행합니다.
+6. MySQL 계정은 `root / 1234`를 사용합니다(설치 때 root 비밀번호를 1234로 지정). `db.properties`에 이미 들어 있습니다.
+7. 이후 시험지의 지시문을 따라 진행합니다.
 
 > `pom.xml`에 JSP API(`jakarta.servlet.jsp-api`, provided)가 포함되어 있어, 처음 가져왔을 때 JSP 파일에
 > `JspException / PageContext cannot be resolved` 오류가 나지 않습니다.

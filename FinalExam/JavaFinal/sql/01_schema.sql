@@ -1,9 +1,7 @@
--- 기말고사 문항 2.1: ①②③ 자리를 완성한 뒤 MySQL Workbench의 관리자(root) 연결에서 한 번 실행합니다.
+-- 기말고사 문항 2.1: ①②③ 자리를 완성한 뒤 MySQL Workbench의 root 연결에서 한 번 실행합니다.
 -- 기존 DB는 삭제하지 않습니다.
 CREATE DATABASE IF NOT EXISTS javaapp_week11
-    CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-CREATE USER IF NOT EXISTS 'javaapp11'@'localhost' IDENTIFIED BY 'Local11!Change';
-GRANT /* ① */ ON javaapp_week11.* TO 'javaapp11'@'localhost';
+    CHARACTER SET /* ① */ COLLATE utf8mb4_0900_ai_ci;
 USE javaapp_week11;
 CREATE TABLE IF NOT EXISTS members (
     id BIGINT NOT NULL /* ② */ PRIMARY KEY,
