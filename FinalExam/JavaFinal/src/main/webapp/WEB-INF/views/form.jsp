@@ -10,7 +10,26 @@
 <body>
 <main class="narrow">
     <p class="eyebrow">MEMBER INFORMATION</p>
-    <%-- ▶ 3.3: 제목, 오류 안내, 입력 폼 --%>
+    <h1>${member.id == 0 ? '회원 등록' : '회원 수정'}</h1>
+    <p class="error" role="alert"><c:out value="${error}"/></p>
+    <form method="post" action="${pageContext.request.contextPath}/members">
+        <input type="hidden" name="action" value="save">
+        <c:if test="${/* ▶ 3.3 ① */}">
+            <input type="hidden" name="/* ▶ 3.3 ② */" value="${member.id}">
+        </c:if>
+        <input type="hidden" name="csrf" value="${sessionScope.csrf}">
+        <label>이름
+            <input name="name" value="<c:out value='${/* ▶ 3.3 ③ */}'/>" maxlength="50" required>
+        </label>
+        <label>이메일
+            <input type="email" name="email" value="<c:out value='${member.email}'/>" maxlength="120" required>
+        </label>
+        <label>전화번호
+            <input name="phone" value="<c:out value='${member.phone}'/>" maxlength="20">
+        </label>
+        <button>저장</button>
+        <a href="${pageContext.request.contextPath}/members">목록으로</a>
+    </form>
 </main>
 </body>
 </html>

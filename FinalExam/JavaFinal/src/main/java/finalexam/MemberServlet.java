@@ -7,7 +7,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 
-// [뼈대] 공통 메소드는 제공합니다. ▶ 자리에 문항 3.1, 3.2, 3.4, 3.5, 3.6의 코드를 작성합니다.
+// [제공] 공통 메소드와 doGet·doPost 전체 코드를 제공합니다. /* ▶ 3.x ① */ 빈칸을 채우고, 「직접 작성」 주석 자리에 코드를 작성합니다.
 @WebServlet(/* ▶ 3.1 ① */)
 public class MemberServlet extends HttpServlet {
     private final MemberDao dao = new MemberDao();
@@ -42,7 +42,37 @@ public class MemberServlet extends HttpServlet {
         req.getRequestDispatcher("/WEB-INF/views/form.jsp").forward(req, resp);
     }
 
-    // ▶ 3.1: doGet() (목록 분기는 3.2)
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse resp)
+            throws ServletException, IOException {
+        req.setCharacterEncoding("UTF-8");
+        resp.setCharacterEncoding("UTF-8");
+        token(req);
+        try {
+            switch (value(req, "action")) {
+                case "new" -> form(req, resp, new Member(/* ▶ 3.1 ② */, "", "", ""));
+                case /* ▶ 3.1 ③ */ -> {
+                    Member m = dao.findById(id(req));
+                    if (m == null) {
+                        resp.sendError(/* ▶ 3.1 ④ */);
+                    } else {
+                        form(req, resp, m);
+                    }
+                }
+                case "", "list" -> {
+                    String q = value(req, /* ▶ 3.2 ① */);
+                    req.setAttribute("q", q);
+                    req.setAttribute("members", dao.findAll(q));
+                    req.getRequestDispatcher("/WEB-INF/views/list.jsp").forward(req, resp);
+                }
+                default -> resp.sendError(400);
+            }
+        } catch (IllegalArgumentException e) {
+            resp.sendError(400);
+        } catch (SQLException e) {
+            throw new ServletException("회원 조회 실패: 서버 로그와 DB 설정을 확인하세요.", e);
+        }
+    }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
@@ -58,17 +88,40 @@ public class MemberServlet extends HttpServlet {
         Member m = null;
         try {
             if (action.equals("delete")) {
-                // ▶ 3.5: 삭제 처리
+                // ▶ 3.5 ④ (직접 작성) 회원 번호 id(req)로 dao.delete() 호출 → 결과가 0이면 resp.sendError(404) 후 return
             } else if (action.equals("save")) {
-                // ▶ 3.4: 저장 처리 (등록·수정 구분)
+                long memberId = value(req, "id").isEmpty() ? /* ▶ 3.4 ① */ : id(req);
+                m = new Member(memberId, value(req, "name"),
+                    value(req, "email"), value(req, "phone"));
+                if (m.getName().isEmpty() || m.getName().length() > 50
+                        || m.getEmail().length() > 120
+                        || !m.getEmail().matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")
+                        || !m.getPhone().matches("[0-9+() -]{0,20}")) {
+                    resp.setStatus(400);
+                    req.setAttribute("error", "이름(1~50자), 이메일(120자 이하), 전화번호(20자 이하)를 확인하세요.");
+                    form(req, resp, m);
+                    return;
+                }
+                int count = memberId == 0 ? dao./* ▶ 3.4 ② */(m) : dao./* ▶ 3.4 ③ */(m);
+                if (count == 0) {
+                    resp.sendError(404);
+                    return;
+                }
             } else {
                 resp.sendError(400);
                 return;
             }
-            // ▶ 3.4 ④: 목록으로 redirect
+            resp./* ▶ 3.4 ④ */(req.getContextPath() + "/members");
         } catch (IllegalArgumentException e) {
             resp.sendError(400);
+        } catch (SQLException e) {
+            if (e.getErrorCode() == /* ▶ 3.6 ① */ && m != null) {
+                resp.setStatus(/* ▶ 3.6 ② */);
+                req.setAttribute("error", "이미 등록된 이메일입니다. 다른 이메일을 입력하세요.");
+                form(req, resp, /* ▶ 3.6 ③ */);
+            } else {
+                throw new ServletException("회원 변경 실패: 서버 로그를 확인하세요.", e);
+            }
         }
-        // ▶ 3.6: 위 catch 바로 뒤에 catch (SQLException e) { … } 블록을 추가 (중복 이메일 처리)
     }
 }
