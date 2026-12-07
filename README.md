@@ -1,6 +1,10 @@
 # 2026-2_javaapp
 2026-2.자바응용(java application) 동원대학교
 
+## 기말고사 제공 프로젝트
+
+**[FinalExam/JavaFinal](FinalExam/README.md)** — 기말고사용 학생 제공 프로젝트 (교육센터 회원관리 CRUD). [JavaFinal.zip 내려받기](FinalExam/JavaFinal.zip)
+
 ## 10주차 워크북 — MySQL 학습 포털
 
 **[워크북 예제 프로젝트 열기 → Week10/w10-mysql](Week10/w10-mysql/README.md)**
