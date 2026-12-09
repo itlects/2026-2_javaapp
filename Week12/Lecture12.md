@@ -120,7 +120,16 @@ LIMIT ? OFFSET ?;
 
 keyword=MVC이면 첫 번째 ?에 %MVC%를 바인딩한다. PreparedStatement는 입력을 SQL 문법이 아닌 값으로 전달한다. %, _는 LIKE의 특별 문자이므로 예제에서는 !로 이스케이프해 문자 그대로 검색한다. 전체 건수와 목록에 같은 WHERE 조건을 사용해야 페이지 수가 일치한다. 빈 검색어의 패턴 %%는 전체 목록이다. 선행 % 검색은 데이터가 커지면 일반 인덱스 활용이 어려우며 이번 실습은 소규모 데이터가 대상이다.
 
-### 2.5 페이지 계산
+### 2.5 페이징의 원리와 페이지 계산
+
+페이징은 검색 결과 전체를 한 번에 가져오지 않고, '전체 몇 건인가'와 '이번 페이지의 5건'을 따로 묻는 방법이다. 요청 하나에 SQL이 두 번 실행된다.
+
+1. **COUNT** — 검색 조건에 맞는 전체 건수를 구한다. 페이지 수와 페이지 번호 링크를 만드는 데 쓴다.
+2. **페이지 보정** — 요청한 page를 1~마지막 페이지 사이로 맞춘다.
+3. **LIMIT/OFFSET 조회** — 앞에서 OFFSET개를 건너뛰고 LIMIT(5)개만 가져온다. ORDER BY가 있어야 '앞에서'의 기준이 고정된다.
+
+![페이징 원리 — 23건을 5건씩 나누면 5페이지, 페이지별 OFFSET](assets/screens/lec_paging.png)
+
 
 pageSize=5, totalPages=max(1, ceil(totalCount / 5.0)), offset=(page-1)×5다. 빈 검색 결과도 UI에서는 1/1페이지로 표시한다. page가 누락·음수·문자·범위 초과이면 Page 클래스가 유효한 범위로 보정한다.
 
@@ -133,6 +142,36 @@ pageSize=5, totalPages=max(1, ceil(totalCount / 5.0)), offset=(page-1)×5다. �
 |0|1|1|0|0|
 
 ORDER BY id DESC는 순서를 고정한다. 새 글이 추가되면 다음 조회 결과는 바뀔 수 있다. GET 검색 폼은 page=1로 초기화하며, 페이지 링크에는 keyword와 page를 함께 전달한다. c:url/c:param은 한글·공백·& 등의 검색어를 URL에 맞게 인코딩한다.
+
+#### 풀이 예제 — /board?keyword=MVC&page=2
+
+|순서|계산·실행|결과|
+|---|---|---|
+|① COUNT|SELECT COUNT(*) … WHERE title LIKE '%MVC%'|12|
+|② 페이지 수|ceil(12 / 5)|3|
+|③ 페이지 보정|max(1, min(2, 3))|2|
+|④ OFFSET|(2 − 1) × 5|5|
+|⑤ 목록 조회|… ORDER BY id DESC LIMIT 5 OFFSET 5|id 13, 11, 9, 7, 5|
+|⑥ 번호 링크|start=((2−1)/5)×5+1, end=min(start+4, 3)|1 [2] 3, 이전·다음|
+
+![풀이 예제 — MVC 검색 12건의 페이지 분할과 보정 규칙](assets/screens/wb05_page.png)
+
+이 계산을 코드로 옮긴 것이 Page 클래스다. 생성자에서 ②③을, getOffset에서 ④를, getStart/getEnd에서 ⑥을 계산한다.
+
+```java
+public Page(String raw, int count) {
+    totalPages = Math.max(1, (int) ((count + (long) SIZE - 1) / SIZE)); // ② 올림 나눗셈
+    int requested = 1;
+    try { requested = Integer.parseInt(raw); } catch (NumberFormatException ignored) { }
+    number = Math.max(1, Math.min(requested, totalPages));               // ③ 보정
+}
+public int getOffset() { return (number - 1) * SIZE; }                   // ④
+public int getStart()  { return ((number - 1) / 5) * 5 + 1; }            // ⑥ 번호 링크 5개 단위
+public int getEnd()    { return Math.min(getStart() + 4, totalPages); }
+```
+
+연습: 검색어 없이 page=5이면 COUNT 23 → 5페이지 → OFFSET 20 → id 3, 2, 1(3건)이다. page=999는 5로, page=abc는 1로 보정된다.
+
 
 ### 2.6 요청 범위와 Servlet의 상태
 
@@ -194,6 +233,42 @@ forward는 같은 요청을 JSP로 넘기므로 request.setAttribute 값이 유�
 |③ SQL 실행과 결과 담기|PostDAO.findAll → List<Post> (Model)|
 |<%= rs.getString("title") %>|list.jsp의 c:forEach + c:out (View)|
 
+![Model 1(JSP 하나가 모두 처리)과 Model 2(MVC: Servlet→DAO→JSP) 비교](assets/screens/lec_model12.png)
+
+#### 같은 기능의 Model 2 코드
+
+Model 1의 ①②③과 출력을 세 파일로 나눈 모습이다. 브라우저 화면은 같지만 코드의 위치가 다르다.
+
+```java
+// ① Controller — BoardServlet.doGet (목록 분기)
+String keyword = text(req, "keyword");          // null → "" 로 보정
+req.setAttribute("keyword", keyword);
+req.setAttribute("posts", dao.findAll(keyword, page.getOffset()));
+view(req, resp, "list");                        // JSP 선택은 Controller가
+```
+
+```java
+// ②③ Model — PostDAO.findAll (DB 연결은 DB.open, 접속 정보는 db.properties)
+try (Connection con = DB.open();
+     PreparedStatement ps = con.prepareStatement(sql)) {
+    ps.setString(1, pattern(keyword));
+    try (ResultSet rs = ps.executeQuery()) {
+        while (rs.next()) posts.add(map(rs));   // ResultSet → Post 객체
+    }
+}
+return posts;                                   // HTML을 만들지 않는다
+```
+
+```html
+<%-- View — list.jsp : Java 코드·SQL 없이 EL/JSTL만 --%>
+<c:forEach var="post" items="${posts}">
+  <tr><td>${post.id}</td><td><c:out value="${post.title}"/></td></tr>
+</c:forEach>
+```
+
+비교 포인트: Model 1에서는 기능을 바꿀 때 JSP 하나를 고치지만, Model 2에서는 SQL은 DAO, 분기·검증은 Servlet, 모양은 JSP만 고친다. 페이징을 추가해도 JSP에는 번호 링크 출력만 늘어난다.
+
+
 ### 3.3 단계별 예제: DB에서 2페이지 조회
 
 Workbench에서 01_schema.sql, 02_seed.sql 순으로 실행한다. seed는 빈 테이블에서 한 번만 실행한다.
@@ -238,6 +313,84 @@ view(req, resp, "list");
 ```
 
 n은 list.jsp의 c:forEach에서 제공하는 페이지 번호다. 단독 복사할 때는 반복문 내부에 넣는다. 상세 링크와 목록 복귀 링크에도 검색어와 페이지를 포함한다.
+
+### 3.6 단계별 예제: 목록과 상세 페이지 구현
+
+목록 → 상세 → 목록으로 돌아올 때 검색어와 페이지가 URL을 따라 계속 전달되는 것이 핵심이다.
+
+![목록 → 상세 → 목록 복귀: keyword와 page가 URL로 전달되는 흐름](assets/screens/lec_list_detail.png)
+
+#### (1) 목록 화면 — list.jsp
+
+![목록 화면 예시 — MVC 검색 2페이지](assets/screens/wb08_list.png)
+
+|화면 영역|만드는 코드|사용하는 request 속성|
+|---|---|---|
+|"총 12건 · 2/3페이지"|`${total}`, `${paging.number}/${paging.totalPages}`|total, paging|
+|검색 폼|GET form, hidden page=1, value에 c:out keyword|keyword|
+|표의 행|c:forEach var="post" items="${posts}"|posts|
+|제목 링크|c:url + c:param(action=detail, id, keyword, page)|post.id, keyword, paging.number|
+|빈 결과|c:if test="${empty posts}"|posts|
+|이전·번호·다음|c:if, c:forEach begin=start end=end, c:choose|paging|
+
+```html
+<c:forEach var="post" items="${posts}">
+  <c:url var="detailUrl" value="/board">
+    <c:param name="action" value="detail"/>
+    <c:param name="id" value="${post.id}"/>
+    <c:param name="keyword" value="${keyword}"/>
+    <c:param name="page" value="${paging.number}"/>
+  </c:url>
+  <tr>
+    <td>${post.id}</td>
+    <td><a href="<c:out value='${detailUrl}'/>"><c:out value="${post.title}"/></a></td>
+    <td><c:out value="${post.author}"/></td>
+    <td><c:out value="${post.createdAt}"/></td>
+  </tr>
+</c:forEach>
+<c:if test="${empty posts}">
+  <tr><td colspan="4">검색 결과가 없습니다.</td></tr>
+</c:if>
+```
+
+13번 제목의 링크는 /mvc-board/board?action=detail&id=13&keyword=MVC&page=2가 된다.
+
+#### (2) 상세 분기 — BoardServlet
+
+```java
+case "detail" -> {
+    int id;
+    try { id = Integer.parseInt(text(req, "id")); }
+    catch (NumberFormatException e) { resp.sendError(400, "글 번호는 정수여야 합니다."); return; }
+    Post post = dao.find(id);                       // SELECT * FROM posts WHERE id=?
+    if (post == null) { resp.sendError(404, "글이 없습니다."); return; }
+    req.setAttribute("post", post);
+    req.setAttribute("keyword", text(req, "keyword"));  // 복귀용 검색어
+    req.setAttribute("backPage", text(req, "page"));    // 복귀용 페이지
+    view(req, resp, "detail");
+}
+```
+
+id가 숫자가 아니면 400, 없는 글이면 404다. 상세 화면은 목록을 다시 조회하지 않고 keyword·page 값만 넘겨 받아 복귀 링크에 쓴다.
+
+#### (3) 상세 화면 — detail.jsp
+
+![상세 화면 예시 — 13번 공지, 목록으로 링크가 MVC 2페이지로 복귀](assets/screens/wb09_detail.png)
+
+```html
+<h1><c:out value="${post.title}"/></h1>
+<p><c:out value="${post.author}"/> · <c:out value="${post.createdAt}"/></p>
+<pre class="content"><c:out value="${post.content}"/></pre>
+<c:url var="backUrl" value="/board">
+  <c:param name="keyword" value="${keyword}"/>
+  <c:param name="page" value="${backPage}"/>
+</c:url>
+<a href="<c:out value='${backUrl}'/>">목록으로</a>
+```
+
+본문의 줄바꿈은 pre와 white-space: pre-wrap으로 유지하고, c:out으로 HTML을 이스케이프한다. '목록으로'는 /board?keyword=MVC&page=2를 다시 요청하므로 같은 검색 결과 2페이지가 보인다.
+
+확인: 없는 id(999999)를 열면 404, id=abc면 400이 나오는지 확인한다. 목록 링크에서 keyword를 빼면 복귀 시 전체 목록으로 바뀌는 것도 비교해 본다.
 
 ## 4. 실습 및 과제
 
