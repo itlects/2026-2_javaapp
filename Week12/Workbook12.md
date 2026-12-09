@@ -196,7 +196,7 @@ password=CHANGE_ME_LOCAL
 
 ## 3단계. 연결 도우미 — resources의 설정을 읽어 요청마다 새 Connection을 반환한다. 연결 객체를 공유 필드로 두지 않는다.
 
-![3단계 — DB.java가 db.properties를 읽어 Connection을 만드는 흐름](assets/screens/wb03_db.png)
+![3단계 구조 그림 — DB.java가 db.properties를 읽어 Connection을 만드는 흐름](assets/screens/wb03_db.png)
 
 ![3단계 확인(실제 실행) — DB.open()으로 MySQL 8.0.46에 연결, 호출마다 새 Connection](assets/screens/wb03_run.png)
 
