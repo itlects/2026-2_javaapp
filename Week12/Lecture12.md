@@ -156,6 +156,8 @@ ORDER BY id DESC는 순서를 고정한다. 새 글이 추가되면 다음 조�
 
 ![풀이 예제 — MVC 검색 12건의 페이지 분할과 보정 규칙](assets/screens/wb05_page.png)
 
+![실제 실행 결과 — Page 클래스에 여러 page·건수를 넣었을 때의 계산 값](assets/screens/wb05_run.png)
+
 이 계산을 코드로 옮긴 것이 Page 클래스다. 생성자에서 ②③을, getOffset에서 ④를, getStart/getEnd에서 ⑥을 계산한다.
 
 ```java
@@ -322,7 +324,7 @@ n은 list.jsp의 c:forEach에서 제공하는 페이지 번호다. 단독 복사
 
 #### (1) 목록 화면 — list.jsp
 
-![목록 화면 예시 — MVC 검색 2페이지](assets/screens/wb08_list.png)
+![목록 화면(실제 실행) — MVC 검색 2페이지](assets/screens/wb08_list.png)
 
 |화면 영역|만드는 코드|사용하는 request 속성|
 |---|---|---|
@@ -375,7 +377,9 @@ id가 숫자가 아니면 400, 없는 글이면 404다. 상세 화면은 목록�
 
 #### (3) 상세 화면 — detail.jsp
 
-![상세 화면 예시 — 13번 공지, 목록으로 링크가 MVC 2페이지로 복귀](assets/screens/wb09_detail.png)
+![상세 화면(실제 실행) — 검색 2페이지에서 13번을 연 화면](assets/screens/wb09_detail.png)
+
+![목록으로 복귀(실제 실행) — 같은 MVC 검색 2페이지](assets/screens/wb09_back.png)
 
 ```html
 <h1><c:out value="${post.title}"/></h1>

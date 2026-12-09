@@ -19,9 +19,9 @@ Tomcat 10.1의 jakarta.servlet을 사용한다. javax.servlet 예제를 혼합�
 
 ## 완성 목표와 화면 미리보기
 
-![목표 화면 — 초기 23건 목록 1페이지 (/board)](assets/screens/wb08_list_first.png)
+![목표 화면(실제 실행) — 초기 23건 목록 1페이지 (/board)](assets/screens/wb08_list_first.png)
 
-> 각 단계에는 '이 단계를 마치면 확인할 화면'을 1개 이상 넣었다. 브라우저 화면은 완성본 JSP가 만드는 HTML을 초기 데이터 23건으로 그린 예시이고, Eclipse·Workbench 그림은 화면 구성을 단순화한 예시다. 작성일 값은 실제 실행 시각에 따라 달라진다.
+> 각 단계에는 '이 단계를 마치면 확인할 화면'을 1개 이상 넣었다. '실제 실행 화면/결과' 표시가 있는 그림은 이 소스를 Tomcat 10.1 + MySQL 8.0.46에서 실행해 초기 데이터 23건으로 캡처한 것이다(캡처 환경은 tests/console/README.md). 코드만 작성하는 단계는 콘솔 실행 결과와 함께 '구조 그림'을 두었다. 작성일은 seed 실행 시각이므로 각자 다르다.
 
 학과 공지 게시판에서 제목으로 검색하고, 검색 결과의 페이지를 이동하며, 상세 확인 및 새 글 등록을 수행한다. 완성본은 목록·상세·작성 세 화면이다. 아래 표는 초기 데이터 기준 화면 설계 예시이며 실제 실행 캡처와 구분한다.
 
@@ -60,7 +60,7 @@ CLI Maven이 있다면 mvc-board에서 `mvn clean package` 후 target/mvc-board.
 
 체크: Project Explorer에서 Java Resources의 소스가 오류 없이 보이고 Maven Dependencies가 존재해야 한다. 서버는 Started 상태여야 한다. ZIP은 영문·공백 없는 폴더(예: C:/javaapp/Week12)에 압축 해제한다.
 
-![1단계 완료 화면 — Project Explorer와 Servers 뷰](assets/screens/wb01_project.png)
+![1단계 확인(실제 실행) — 프로젝트 파일 구성, Tomcat 시작 로그, /board 응답 200](assets/screens/wb01_project.png)
 
 빈 프로젝트에서 따라 만드는 경우 File → New → Maven Project → Create a simple project → groupId=edu.javaapp, artifactId=mvc-board, packaging=war로 만들고 아래 pom.xml로 교체한다. 아래 파일들을 정확한 경로에 만든 뒤 Maven Update와 Run on Server를 수행한다. 완성본 가져오기와 빈 프로젝트 작성 중 하나를 선택한다.
 
@@ -121,7 +121,7 @@ INSERT INTO posts(title,author,content) VALUES
 
 확인 SQL: `SELECT COUNT(*) FROM javaapp12.posts;` → 23. MVC 제목은 12건이다.
 
-![2단계 완료 화면 — Workbench 조회 결과](assets/screens/wb02_workbench.png)
+![2단계 확인(실제 실행) — 확인 SQL 결과: 23건, MVC 12건, 최신 5건](assets/screens/wb02_workbench.png)
 
 ### 파일: mvc-board/pom.xml
 
@@ -198,6 +198,10 @@ password=CHANGE_ME_LOCAL
 
 ![3단계 — DB.java가 db.properties를 읽어 Connection을 만드는 흐름](assets/screens/wb03_db.png)
 
+![3단계 확인(실제 실행) — DB.open()으로 MySQL 8.0.46에 연결, 호출마다 새 Connection](assets/screens/wb03_run.png)
+
+확인 코드: [tests/console/Step3.java](tests/console/Step3.java)
+
 ### 파일: mvc-board/src/main/java/edu/javaapp/DB.java
 
 ```java
@@ -238,7 +242,7 @@ public final class DB {
 
 ## 4단계. DTO — ResultSet의 한 행을 저장한다. getTitle 등의 getter가 JSP EL 속성에 대응한다.
 
-![4단계 — posts 표의 한 행과 Post 객체, JSP EL의 대응](assets/screens/wb04_post.png)
+![4단계 구조 그림 — posts 표의 한 행과 Post 객체, JSP EL의 대응](assets/screens/wb04_post.png)
 
 ### 파일: mvc-board/src/main/java/edu/javaapp/Post.java
 
@@ -270,7 +274,11 @@ public class Post {
 
 ## 5단계. 페이지 계산 — 실제 요청의 페이지를 1~마지막 페이지로 보정한다. getStart/getEnd는 최대 5개의 번호 링크 범위를 만든다.
 
-![5단계 — MVC 검색 12건을 5건씩 나눈 페이지와 OFFSET](assets/screens/wb05_page.png)
+![5단계 구조 그림 — MVC 검색 12건을 5건씩 나눈 페이지와 OFFSET](assets/screens/wb05_page.png)
+
+![5단계 확인(실제 실행) — new Page(page, 건수)의 계산 결과](assets/screens/wb05_run.png)
+
+확인 코드: [tests/console/Step5.java](tests/console/Step5.java)
 
 ### 파일: mvc-board/src/main/java/edu/javaapp/Page.java
 
@@ -303,7 +311,9 @@ public final class Page {
 
 ## 6단계. DAO — count와 findAll의 WHERE를 비교한다. find는 상세 조회, insert는 신규 공지 등록이다. try-with-resources가 자원을 닫는다.
 
-![6단계 — count와 findAll이 실행하는 SQL과 결과](assets/screens/wb06_dao.png)
+![6단계 확인(실제 실행) — count·findAll·find 호출 결과와 같은 SQL의 결과](assets/screens/wb06_dao.png)
+
+확인 코드: [tests/console/Step6.java](tests/console/Step6.java). count("%")가 0인 것은 %를 문자 그대로 검색했다는 뜻이다.
 
 ### 파일: mvc-board/src/main/java/edu/javaapp/PostDAO.java
 
@@ -385,7 +395,9 @@ public class PostDAO {
 
 ## 7단계. Controller — GET의 목록·상세·작성 화면과 POST의 등록을 구분한다. 응답 오류 코드는 400/403/404/500으로 나누고 예외 상세는 서버 로그에 남긴다.
 
-![7단계 — BoardServlet이 action으로 분기하고 화면을 고르는 구조](assets/screens/wb07_controller.png)
+![7단계 구조 그림 — BoardServlet이 action으로 분기하고 화면을 고르는 구조](assets/screens/wb07_controller.png)
+
+![7단계 확인(실제 실행) — 지원하지 않는 action(/board?action=xyz)은 400](assets/screens/wb07_run.png)
 
 ### 파일: mvc-board/src/main/java/edu/javaapp/BoardServlet.java
 
@@ -530,7 +542,7 @@ public class BoardServlet extends HttpServlet {
 
 ## 8단계. 목록 View — JSTL 반복문과 조건문으로 행 및 빈 결과를 표시한다. c:url은 검색어를 유지하는 링크를 만든다.
 
-![8단계 목표 화면 — MVC 검색 2페이지 (/board?keyword=MVC&page=2)](assets/screens/wb08_list.png)
+![8단계 목표 화면(실제 실행) — MVC 검색 2페이지 (/board?keyword=MVC&page=2)](assets/screens/wb08_list.png)
 
 ### 파일: mvc-board/src/main/webapp/WEB-INF/views/list.jsp
 
@@ -613,7 +625,9 @@ public class BoardServlet extends HttpServlet {
 
 ## 9단계. 상세 View — 공지 본문을 이스케이프하여 출력하고 검색어·페이지를 담아 목록으로 돌아간다.
 
-![9단계 목표 화면 — 13번 공지 상세 (목록으로 링크에 keyword·page 유지)](assets/screens/wb09_detail.png)
+![9단계 목표 화면(실제 실행) — 13번 공지 상세 (목록으로 링크에 keyword·page 유지)](assets/screens/wb09_detail.png)
+
+![9단계 확인(실제 실행) — '목록으로'를 누르면 MVC 검색 2페이지로 복귀](assets/screens/wb09_back.png)
 
 ### 파일: mvc-board/src/main/webapp/WEB-INF/views/detail.jsp
 
@@ -646,9 +660,9 @@ public class BoardServlet extends HttpServlet {
 
 ## 10단계. 등록 View — 서버가 만든 CSRF 토큰을 POST로 전달한다. 서버 검증 실패 시 입력값과 안내를 다시 보여 준다.
 
-![10단계 목표 화면 — 공지 등록 폼 (/board?action=new)](assets/screens/wb10_form.png)
+![10단계 목표 화면(실제 실행) — 공지 등록 폼 (/board?action=new)](assets/screens/wb10_form.png)
 
-![10단계 확인 화면 — 제목을 비우고 등록했을 때(400, 입력값 유지)](assets/screens/wb10_form_error.png)
+![10단계 확인 화면(실제 실행) — 제목을 비우고 등록했을 때(400, 입력값 유지)](assets/screens/wb10_form_error.png)
 
 ### 파일: mvc-board/src/main/webapp/WEB-INF/views/form.jsp
 
@@ -689,9 +703,9 @@ public class BoardServlet extends HttpServlet {
 
 ## 11단계. 스타일 — 세 화면에서 같은 스타일 파일을 참조한다.
 
-![11단계 — style.css 적용 전](assets/screens/wb11_nocss.png)
+![11단계(실제 실행) — style.css 적용 전](assets/screens/wb11_nocss.png)
 
-![11단계 — style.css 적용 후](assets/screens/wb11_css.png)
+![11단계(실제 실행) — style.css 적용 후](assets/screens/wb11_css.png)
 
 ### 파일: mvc-board/src/main/webapp/style.css
 
@@ -736,13 +750,17 @@ nav { display: flex; gap: 16px; margin-top: 25px; }
 |CSRF 토큰 없는 POST|403|
 |공백 제목 등록|브라우저 검증 또는 서버 400, DB 미등록|
 
-![12단계 확인 — 없는문자열 검색: 0건, 1/1페이지](assets/screens/wb12_empty.png)
+![12단계 확인(실제 실행) — 없는문자열 검색: 0건, 1/1페이지](assets/screens/wb12_empty.png)
 
-![12단계 확인 — page=999: 마지막 페이지(3/3)로 보정](assets/screens/wb12_page999.png)
+![12단계 확인(실제 실행) — 검색어 %: 문자 그대로 검색되어 0건](assets/screens/wb12_percent.png)
 
-![12단계 확인 — 없는 id 상세: 404](assets/screens/wb12_404.png)
+![12단계 확인(실제 실행) — detail&id=abc: 400](assets/screens/wb12_400.png)
 
-![12단계 확인 — 제목에 script 태그를 넣어도 문자 그대로 표시](assets/screens/wb12_xss.png)
+![12단계 확인(실제 실행) — page=999: 마지막 페이지(3/3)로 보정](assets/screens/wb12_page999.png)
+
+![12단계 확인(실제 실행) — 없는 id 상세: 404](assets/screens/wb12_404.png)
+
+![12단계 확인(실제 실행) — 제목에 script 태그를 넣어도 문자 그대로 표시](assets/screens/wb12_xss.png)
 
 기록물: 목록·검색2페이지·상세·등록 결과 캡처, 요청 흐름 설명, 변경한 소스 및 과제보고서.
 오류: 404는 서버 모듈 및 컨텍스트 경로, 500은 Console의 JDBC 원인, Access denied는 계정/비밀번호,
@@ -752,7 +770,7 @@ JSTL 오류는 jakarta.tags.core와 JSTL 3.x 의존성을 확인한다.
 
 ## 13단계. 코드 읽기 기록
 
-![13단계 — /board?keyword=MVC&page=2 호출 순서와 답 확인표](assets/screens/wb13_reading.png)
+![13단계 구조 그림 — /board?keyword=MVC&page=2 호출 순서와 답 확인표](assets/screens/wb13_reading.png)
 
 1. /board?keyword=MVC&page=2 요청이 지나는 메서드를 순서대로 쓰시오.
 2. 동일한 검색어를 사용하는 SQL 두 개를 표시하시오.
@@ -761,11 +779,11 @@ JSTL 오류는 jakarta.tags.core와 JSTL 3.x 의존성을 확인한다.
 5. POST 등록 성공 후 새 GET 요청이 발생하는 코드를 표시하시오.
 6. 강의자료 3.2의 Model 1 코드(list_model1.jsp)에서 ①~④에 해당하는 코드가 이 프로젝트의 어느 파일로 옮겨졌는지 쓰시오.
 
-![13단계 — Model 1(JSP 하나)과 Model 2(MVC) 비교](assets/screens/lec_model12.png)
+![13단계 구조 그림 — Model 1(JSP 하나)과 Model 2(MVC) 비교](assets/screens/lec_model12.png)
 
 ## 14단계. 확장 과제 — 작성자 검색
 
-![14단계 목표 화면 — 검색 기준 선택(작성자) + 학과조교 검색 2페이지](assets/screens/wb14_author.png)
+![14단계 목표 화면(실제 실행) — 검색 기준 선택(작성자) + 학과조교 검색 2페이지](assets/screens/wb14_author.png)
 
 본문의 과제 요구사항을 적용한다. 선택 필드 이름은 field, 허용값은 title/author로 정한다. Controller에서 허용값을 검사하고 DAO는 고정된 두 SQL 중 선택한다. COUNT, 목록, 페이지 링크, 상세 복귀에 동일한 field를 전달한다. 작성자=학과조교 검색은 초기 23건이므로 마지막 페이지까지 확인한다. 구현을 마친 뒤 잘못된 field 값이 들어와도 SQL 구문이 바뀌지 않는지 검사한다.
 
