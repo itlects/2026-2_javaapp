@@ -8,6 +8,7 @@
 - README_DEVELOPER.md: 환경·설치·빌드
 - README_OPERATOR.md: 실행·초기화·검증 기준
 - database/: 스키마 및 초기 데이터 23건
+- mvc-examples/: 강의자료 예제 1~6을 직접 실행해 보는 예제 프로젝트
 - mvc-board/: Maven WAR 완성 프로젝트
 - tests/PageTest.java: 페이지 계산 경계값 검증
 
