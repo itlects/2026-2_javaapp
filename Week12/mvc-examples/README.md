@@ -2,7 +2,10 @@
 
 노션 강의자료 「3. 예제」의 코드를 직접 실행해 결과를 확인하는 프로젝트입니다. 워크북의 완성 프로젝트(mvc-board)로 넘어가기 전에 예제별로 실행해 봅니다.
 
-## 준비
+## 직접 만들기 (노션 강의자료 순서)
+노션 강의자료 3절은 이 프로젝트를 처음부터 만드는 순서로 되어 있습니다. 예제 1에서 프로젝트 생성 → 설정 → 예제 코드 생성 → 실행 → 원리를, 예제 2~6에서는 예제 코드 생성 → 실행 → 원리를 따라 하면 이 폴더와 같은 프로젝트가 됩니다(index.jsp만 완성본에 추가된 시작 화면). 이 폴더는 직접 만든 코드와 비교할 완성본입니다.
+
+## 완성본 바로 실행하기
 1. `database/01_schema.sql`, `02_seed.sql`을 실행해 둡니다(워크북 2단계와 같은 DB `javaapp12`).
 2. `src/main/resources/db.properties`의 비밀번호를 본인 로컬 값으로 바꿉니다.
 3. Eclipse → File → Import → Maven → Existing Maven Projects → `mvc-examples` 폴더 → Finish → Maven → Update Project.
