@@ -7,7 +7,8 @@
 - database/: 01_setup.sql, 02_seed.sql(14주차와 동일), 03_more_seed.sql(페이징 확인용 5명 추가)
 - data/: defects.csv(D01~D04), test-cases.csv(T01~T17), submission-checklist.md
 - assets/: 보완 전·후 화면 캡처
-- docs/workbook.md: 단계별 보완 튜토리얼(노션 워크북과 같은 내용)
+- docs/workbook.md: 단계별 보완 튜토리얼(노션 워크북과 같은 내용, 순서: CSRF → 검색·페이징 → 화면)
+- steps/step3~step5: 워크북 3~5단계 직후 스냅샷(단계마다 Maven test 통과)
 
 내려받기(Google Drive 15주차 폴더, 프로젝트 + database + data):
 - 출발점 Week15_member-crud-start.zip: https://drive.google.com/file/d/1E0thxIdbfJ1Od4oQDvWyWykuR9Ysl_g0/view

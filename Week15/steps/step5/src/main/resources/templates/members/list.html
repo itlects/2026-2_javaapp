@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>동원 회원관리</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main>
+    <h1>동원 회원관리</h1>
+    <p>Spring과 MySQL로 만드는 회원 주소록</p>
+    <p class="notice" th:if="${message}" th:text="${message}"></p>
+    <a class="button" th:href="@{/members/new}">회원 등록</a>
+
+    <form class="search" method="get" th:action="@{/members}">
+        <label for="q">이름·이메일 검색</label>
+        <input id="q" name="q" th:value="${result.keyword}" maxlength="100">
+        <button type="submit">검색</button>
+        <a th:href="@{/members}">전체 보기</a>
+    </form>
+    <p th:text="|총 ${result.total}명 · ${result.page + 1} / ${result.totalPages()} 페이지|">총 0명</p>
+
+    <table>
+        <thead><tr><th>번호</th><th>이름</th><th>이메일</th><th>전화번호</th><th>가입일</th><th>관리</th></tr></thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(result.members)}">
+            <td colspan="6" th:text="${result.keyword == '' ? '등록된 회원이 없습니다.' : '검색 결과가 없습니다.'}"></td>
+        </tr>
+        <tr th:each="member : ${result.members}">
+            <td th:text="${member.id}"></td>
+            <td th:text="${member.name}"></td>
+            <td th:text="${member.email}"></td>
+            <td th:text="${member.phone}"></td>
+            <td th:text="${#temporals.format(member.createdAt, 'yyyy-MM-dd')}"></td>
+            <td>
+                <a th:href="@{/members/{id}/edit(id=${member.id})}">수정</a>
+                <form class="inline" method="post"
+                      th:action="@{/members/{id}/delete(id=${member.id})}"
+                      onsubmit="return confirm('이 회원을 삭제할까요?');">
+                    <button type="submit">삭제</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav class="pages">
+        <a th:if="${result.hasPrevious()}"
+           th:href="@{/members(q=${result.keyword},page=${result.page - 1})}">이전</a>
+        <a th:if="${result.hasNext()}"
+           th:href="@{/members(q=${result.keyword},page=${result.page + 1})}">다음</a>
+    </nav>
+</main>
+</body>
+</html>
