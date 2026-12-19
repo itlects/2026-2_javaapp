@@ -7,8 +7,8 @@
 | IDE | Eclipse IDE for Enterprise Java and Web Developers 2025-09 |
 | DB | MySQL Community Server 8.0.46, localhost:3306 |
 | DB 도구 | MySQL Workbench 8.0 |
-| Spring 워크북 | Spring Boot 3.5.7, Spring MVC, Thymeleaf, JDBC, Validation |
-| JDBC 드라이버 | Connector/J 8.0.33, Maven에서 내려받음; 서버 버전과 번호가 같을 필요 없음 |
+| 워크북 프로젝트 | 14주차 member-crud → 15주차 보완: Spring Boot 3.5.7, Spring MVC, Thymeleaf, JDBC, Validation, Security |
+| JDBC 드라이버 | MySQL Connector/J, Spring Boot 3.5.7이 관리하는 버전을 Maven이 내려받음 |
 | 실행 서버 | Spring: 내장 Tomcat, 127.0.0.1:8080 / 기존 JSP: Tomcat 10.1, Jakarta Servlet 6 |
 | 빌드 | Eclipse 내장 Maven 또는 Maven 3.9.x, 최초 의존성 다운로드에 인터넷 필요 |
 
@@ -18,14 +18,14 @@ Spring 워크북은 Java Application으로 실행하며 Eclipse Servers에 추�
 
 **Lect15 보강주간 — JSP/Spring 미완성 기능 보완 및 프로젝트 완성**
 
-수업 종료 시 자신의 프로젝트에서 미완성 기능을 찾아 우선순위를 정하고, 기능 하나 이상을 수정한 뒤 정상·실패·경계값 검증 결과와 실행 설명서를 제출할 수 있다. 완성의 기준은 화면 표시, DB 저장, 잘못된 입력 처리, 재실행 가능성이다.
+14주차 회원 주소록(member-crud)을 이어받아 미완성 기능(검색·페이징·CSRF 보호·화면)을 찾아 우선순위를 정하고 보완한 뒤 정상·실패·경계값 검증 결과와 실행 설명서를 제출할 수 있다. 완성의 기준은 화면 표시, DB 저장, 잘못된 입력 처리, 재실행 가능성이다.
 
 | 시간 | 활동 | 남길 결과 |
 | --- | --- | --- |
-| 0~20분 | 기존 프로젝트 기동 및 기능 점검 | 미완성 목록 3개 |
+| 0~20분 | member-crud-start(14주차 그대로) 기동 및 기능 점검 | 결함 D01~D04 기록 |
 | 20~50분 | 요청 흐름·입력 검증·오류 원인 복습 | 원인과 수정 위치 |
-| 50~100분 | 우선순위 높은 기능 수정 | 기능 1개 이상 동작 |
-| 100~150분 | 워크북 적용 또는 자기 프로젝트 확장 | 정상·예외 시나리오 검증 |
+| 50~100분 | 검색·페이징·화면 보완(워크북 3~5단계) | 검색·페이지 이동 동작 |
+| 100~150분 | CSRF 보호·테스트 갱신(워크북 6~8단계) | 정상·예외 시나리오 검증 |
 | 150~180분 | 재실행·시연·제출 점검 | 실행 설명서와 최종 ZIP |
 
 180분은 보강 수업 운영 제안이다. 전체 워크북을 새로 만드는 학생은 사전 다운로드 후 진행하고, 기존 프로젝트가 있는 학생은 필요한 단계만 적용한다.
@@ -51,13 +51,13 @@ Spring 워크북은 Java Application으로 실행하며 Eclipse Servers에 추�
 | 입력 검증 | null·strip·길이·허용값 검사 | @Valid와 BindingResult |
 | DB 처리 | DAO / PreparedStatement | Repository / JdbcTemplate의 ? 바인딩 |
 | 화면 출력 | request 속성, forward, c:out | Model, 뷰 이름, th:text |
-| 저장 후 이동 | sendRedirect | redirect:/tasks |
+| 저장 후 이동 | sendRedirect | redirect:/members |
 
 새로고침에 의한 반복 POST를 줄이는 PRG(Post/Redirect/Get)를 적용한다. PRG만으로 더블 클릭이나 네트워크 재시도의 모든 중복 저장을 막지는 못한다. 업무상 중복 불가 항목은 UNIQUE 제약이나 요청 식별자 검증을 별도로 설계한다.
 
 ### 2.3 검증은 브라우저와 서버 양쪽에서
 
-required·maxlength는 사용자 안내에 유용하지만 변조 요청을 막지 못한다. 서버는 공백 제목, 101자 제목, 허용하지 않은 상태를 거부해야 한다. 검증 실패 시 입력값과 오류 문장을 함께 다시 보여주고 DB 변경은 하지 않는다. 수정 대상이 없으면 404, 잘못된 페이지 번호는 400, CSRF 토큰이 없는 POST는 403으로 구별한다.
+required·maxlength는 사용자 안내에 유용하지만 변조 요청을 막지 못한다. 서버는 공백 이름, 형식이 틀린 이메일·전화번호, 길이를 넘는 값을 거부해야 한다. 검증 실패 시 입력값과 오류 문장을 함께 다시 보여주고 DB 변경은 하지 않는다. 수정 대상이 없으면 404, 잘못된 페이지 번호는 400, CSRF 토큰이 없는 POST는 403으로 구별한다.
 
 ### 2.4 안전한 저장과 출력
 
@@ -104,53 +104,61 @@ form.jsp는 Jakarta JSTL 의존성이 있는 기존 프로젝트를 기준으로
 
 ### 예제 2 — Spring 수정 처리와 PRG
 
-다음은 워크북에 포함된 실제 메서드이다. @Valid 바로 뒤의 BindingResult가 검증 오류를 받는다. 오류가 있으면 form, 성공하면 목록으로 redirect한다.
+다음은 14주차 member-crud의 실제 수정 메서드이며, 15주차에는 화면 제목(heading)만 추가한다. @Valid 바로 뒤의 BindingResult가 검증 오류를 받는다. 중복 이메일은 DuplicateKeyException을 필드 오류로 바꾼다. 오류가 있으면 form, 성공하면 메시지를 담아 목록으로 redirect한다(PRG).
 
 ```java
-@PostMapping("/tasks/{id}")
+@PostMapping("/{id}")
 public String update(@PathVariable long id,
-        @Valid @ModelAttribute TaskForm taskForm,
-        BindingResult errors, Model model) {
-    repository.get(id);
-    return save(id, taskForm, errors, model);
-}
-
-private String save(Long id, TaskForm form,
-        BindingResult errors, Model model) {
-    if (errors.hasErrors()) {
-        model.addAttribute("id", id);
-        return "form";
+        @Valid @ModelAttribute MemberForm memberForm,
+        BindingResult result, Model model, RedirectAttributes redirect) {
+    service.get(id);                       // 없는 번호이면 404
+    if (!result.hasErrors()) {
+        try {
+            service.update(id, memberForm);
+        } catch (DuplicateKeyException ex) {
+            result.rejectValue("email", "duplicate", "이미 등록된 이메일입니다.");
+        }
     }
-    repository.save(id, form);
-    return "redirect:/tasks";
+    if (result.hasErrors()) {
+        model.addAttribute("action", "/members/" + id);
+        model.addAttribute("heading", "회원 수정");
+        return "members/form";
+    }
+    redirect.addFlashAttribute("message", "회원이 수정되었습니다.");
+    return "redirect:/members";
 }
 ```
 
-### 예제 3 — 바인딩과 대상 행 확인
+### 예제 3 — 검색·페이징의 ? 바인딩
 
 ```java
-repository.get(id); // 없는 번호이면 404
-jdbc.update("UPDATE tasks SET title = ?, status = ? WHERE id = ?",
-        form.getTitle().strip(), form.getStatus(), id);
+// MemberDao — 검색어와 페이지 위치를 모두 ?에 바인딩한다.
+public List<Member> search(String keyword, int offset, int size) {
+    return jdbc.query("""
+            SELECT id, name, email, phone, created_at FROM members
+            WHERE LOCATE(?, name) > 0 OR LOCATE(?, email) > 0
+            ORDER BY id DESC LIMIT ? OFFSET ?
+            """, mapper, keyword, keyword, size, offset);
+}
 ```
 
-수정 전후 Workbench에서 같은 id의 title·status를 조회한다. 제목이 같아도 정상 저장되어야 한다. 목록 정렬은 id DESC로 고정해 페이지 간 순서를 일관되게 한다.
+검색어를 ?에 바인딩하므로 %, _, ' OR 1=1 -- 도 일반 문자로 검색된다. 한 페이지 5명, 2페이지(page=1)는 OFFSET 5부터 읽는다. 화면의 이전·다음 링크는 q를 함께 넘겨 검색 조건을 유지한다. 목록 정렬은 id DESC로 고정해 페이지 간 순서를 일관되게 한다.
 
 ## 4. 실습 및 과제
 
-### 실습 A — 자기 프로젝트 완성
+### 실습 A — 14주차 회원 주소록 보완·완성 (워크북)
 
-1. JSP 또는 Spring 기존 프로젝트를 복사하고 수정 전 상태를 커밋한다.
-2. 목록·등록·수정·삭제·검색을 직접 눌러 본다. 없는 기능은 '해당 없음'과 이유를 적는다.
-3. data/defects.csv에 미완성 기능 3개를 기록한다. P0 또는 P1을 먼저 선정한다.
-4. 입력 → Controller/Servlet → DAO/Repository → DB → 출력 순서로 로그와 데이터를 확인한다.
-5. 기능 1개 이상을 고친다. 단순 화면 색상 변경은 기능 보완으로 세지 않는다.
-6. 정상 입력·공백·긴 입력·없는 번호·새로고침을 다시 확인한다.
-7. 수정 전후 증거와 실행 설명서를 작성한다.
+1. GitHub Week15의 member-crud-start(14주차 그대로)를 Eclipse로 가져오고 database/03_more_seed.sql을 실행한다.
+2. 보완 전 상태를 실행해 data/defects.csv의 D01(검색 없음)·D02(페이징 없음)·D03(CSRF 보호 없음)·D04(화면 제목·가입일)를 확인·기록한다.
+3. 워크북 3~5단계대로 Member·MemberPage·MemberDao·MemberService·MemberController·list.html·form.html을 고쳐 검색·페이징·화면을 완성한다.
+4. 워크북 6단계대로 Spring Security를 추가해 CSRF 보호를 켠다.
+5. 워크북 7단계의 테스트로 교체하고 Maven test 3개 통과를 확인한다.
+6. data/test-cases.csv의 T01~T17을 직접 실행해 실제 결과를 적는다.
+7. 보완 전후 화면·DB 조회 증거와 README(실행 설명서)를 작성한다. 막히면 member-crud-complete의 같은 파일과 비교한다.
 
-### 실습 B — 별도 워크북
+### 실습 B — 보충 과제
 
-하위 '워크북 — 학습 과제 관리 웹 완성'을 따라 독립 실행 프로젝트를 완성한다. 수정·삭제·검색·검증이 이미 있는 학생은 워크북의 검증표를 자기 프로젝트에 적용한다. 워크북 본문에는 필요한 모든 파일의 전체 코드와 SQL이 있다.
+실습 A를 끝낸 학생은 DB가 멈추면 오류 스택 대신 503 안내 화면을 보여 주는 @ControllerAdvice를 추가한다. MySQL 서비스를 중지·재시작하며 503 안내와 정상 복구를 확인하고 test-cases.csv에 항목을 추가한다. 완성본은 member-crud-complete에 있으며, 워크북 본문에 바뀐 파일의 전체 코드가 있다.
 
 ### 제출물 및 채점 기준(실습용 제안)
 
@@ -185,7 +193,7 @@ Week15_학번_성명.zip 안에 소스 프로젝트, SQL, README.md, defects.csv
 
 1. 결함 재현 기록에 반드시 포함할 세 가지 정보를 쓰시오.
 2. PRG의 전체 이름을 쓰시오.
-3. 제목을 공백만 입력했을 때 서버가 해야 할 동작을 설명하시오.
+3. 회원 이름을 공백만 입력했을 때 서버가 해야 할 동작을 설명하시오.
 4. JSP에서 사용자 입력을 HTML 이스케이프하여 출력하는 JSTL 태그를 쓰시오.
 5. '목록 화면은 나오지만 DB 재시작 후 데이터가 사라진다'면 완성으로 볼 수 있는가? 이유와 점검 대상을 쓰시오.
 
@@ -205,7 +213,7 @@ Week15_학번_성명.zip 안에 소스 프로젝트, SQL, README.md, defects.csv
 
 ### 참고 및 연결
 
-강의계획서 이미지에서 확인한 15주 범위는 '보강주간: JSP/Spring 미완성 기능 보완 및 프로그램 완성'이며, 사용자가 지정한 Lect15 학습내용과 일치한다. 추가 과제 관리 웹은 이를 연습하는 보충 예제이다.
+강의계획서 이미지에서 확인한 15주 범위는 '보강주간: JSP/Spring 미완성 기능 보완 및 프로그램 완성'이며, 사용자가 지정한 Lect15 학습내용과 일치한다. 워크북은 14주차 회원 주소록(member-crud)을 이어받아 이를 연습한다.
 
 - [Spring Boot 3.5 시스템 요구사항](https://docs.spring.io/spring-boot/3.5/system-requirements.html)
 - [Spring JDBC 사용 방식](https://docs.spring.io/spring-framework/reference/6.2/data-access/jdbc/choose-style.html)
