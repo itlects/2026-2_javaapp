@@ -13,7 +13,7 @@
 | database | 01_setup.sql, 02_seed.sql(14주차와 동일), 03_more_seed.sql(5명 추가) | DB 준비 |
 | data | defects.csv, test-cases.csv, submission-checklist.md | 결함·검증 기록과 제출 점검 |
 
-내려받기: [저장소 전체 ZIP](https://github.com/itlects/2026-2_javaapp/archive/refs/heads/main.zip) → 압축을 풀고 `2026-2_javaapp-main/Week15` 폴더를 사용합니다. 폴더 구성은 [GitHub Week15](https://github.com/itlects/2026-2_javaapp/tree/main/Week15)에서 바로 볼 수 있습니다.
+내려받기(Google Drive 15주차 폴더): [Week15_member-crud-start.zip](https://drive.google.com/file/d/1E0thxIdbfJ1Od4oQDvWyWykuR9Ysl_g0/view)(출발점) · [Week15_member-crud-complete.zip](https://drive.google.com/file/d/1iW-vOFK-ZvY6Auktordfd2qDzX59D-w6/view)(완성본). 두 ZIP 모두 프로젝트와 database·data 폴더를 함께 담고 있습니다. 폴더 구성은 [GitHub Week15](https://github.com/itlects/2026-2_javaapp/tree/main/Week15)에서 바로 볼 수 있습니다.
 
 ## 보완 전후 화면
 
@@ -58,7 +58,7 @@
 
 ## 1단계 — 출발 프로젝트 가져오기와 DB 준비
 
-1. 저장소 ZIP을 풀고 `Week15/member-crud-start` 폴더를 작업 폴더(예: `C:\javaapp\week15`)로 복사합니다.
+1. `Week15_member-crud-start.zip`을 내려받아 작업 폴더(예: `C:\javaapp\week15`)에 풉니다. 안에 `member-crud-start`, `database`, `data` 폴더가 있습니다.
 2. Eclipse에서 File → Import → Maven → Existing Maven Projects → 복사한 `member-crud-start`를 선택합니다. 14주차 member-crud가 이미 Workspace에 있으면 이름이 같으므로 14주차 프로젝트를 먼저 닫거나 다른 Workspace를 사용합니다.
 3. 프로젝트 우클릭 → Maven → Update Project, Java Compiler가 21인지 확인합니다.
 4. Workbench에서 14주차 DB가 없다면 `database/01_setup.sql`, `02_seed.sql`을 실행합니다. 이미 있다면 건너뜁니다.
@@ -707,6 +707,6 @@ T14는 브라우저 개발자 도구(F12)의 Elements에서 폼의 `_csrf` 숨�
 
 ## 다운로드 및 검증 결과
 
-[저장소 전체 ZIP](https://github.com/itlects/2026-2_javaapp/archive/refs/heads/main.zip) · [GitHub Week15](https://github.com/itlects/2026-2_javaapp/tree/main/Week15)
+[Week15_member-crud-start.zip](https://drive.google.com/file/d/1E0thxIdbfJ1Od4oQDvWyWykuR9Ysl_g0/view) · [Week15_member-crud-complete.zip](https://drive.google.com/file/d/1iW-vOFK-ZvY6Auktordfd2qDzX59D-w6/view) · [GitHub Week15](https://github.com/itlects/2026-2_javaapp/tree/main/Week15)
 
 Java 21 · Maven 3.9.11에서 member-crud-start 테스트 2개, member-crud-complete 테스트 3개가 모두 통과했습니다(실패 0 · 오류 0). H2 MySQL 호환 모드 검증이며 실제 MySQL 8.0.46 결과는 8단계 표로 확인합니다.

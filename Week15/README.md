@@ -9,7 +9,11 @@
 - assets/: 보완 전·후 화면 캡처
 - docs/workbook.md: 단계별 보완 튜토리얼(노션 워크북과 같은 내용)
 
-내려받기: 저장소 ZIP https://github.com/itlects/2026-2_javaapp/archive/refs/heads/main.zip → 압축을 풀고 Week15/member-crud-start를 Eclipse에서 Existing Maven Projects로 가져온다.
+내려받기(Google Drive 15주차 폴더, 프로젝트 + database + data):
+- 출발점 Week15_member-crud-start.zip: https://drive.google.com/file/d/1E0thxIdbfJ1Od4oQDvWyWykuR9Ysl_g0/view
+- 완성본 Week15_member-crud-complete.zip: https://drive.google.com/file/d/1iW-vOFK-ZvY6Auktordfd2qDzX59D-w6/view
+
+압축을 풀고 member-crud-start를 Eclipse에서 Existing Maven Projects로 가져온다.
 
 실행: (14주차 DB가 없다면 01·02 실행) → 03_more_seed.sql → 환경변수 DB_PASSWORD 설정 → MemberApplication 실행 → http://localhost:8080/members.
 
