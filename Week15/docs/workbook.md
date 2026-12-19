@@ -1,18 +1,8 @@
-# 워크북 — 14주차 회원 주소록 보완·완성 (Week15)
+# 워크북(Week15) — 프로젝트 보완·완성하기, 14주차 회원 주소록 예제 보완하기
 
 <callout icon="📦" color="blue_bg">
-15주차는 새 프로젝트를 만들지 않습니다. <b>14주차에 만든 회원 주소록(member-crud)을 그대로 이어받아</b> 부족한 기능을 보완하고 완성합니다.
+15주차는 <b>14주차에 만든 회원 주소록(member-crud) 프로젝트에서</b> 부족한 기능을 보완하고 완성합니다.
 </callout>
-
-# 학습목표
-
-이 워크북을 마치면 다음을 할 수 있습니다.
-
-1. 14주차 member-crud를 실행해 미완성 기능(D01~D04)을 재현하고, 우선순위(P1~P3)와 함께 <code>defects.csv</code>에 기록할 수 있다.
-2. Spring Security를 추가해 로그인 없이 CSRF 보호만 적용하고, 토큰 없는 POST가 403으로 거부되는 것을 확인할 수 있다.
-3. <code>LOCATE(?)</code>와 <code>LIMIT ? OFFSET ?</code> 바인딩으로 이름·이메일 검색과 5명 단위 페이징을 구현하고, 페이지를 옮겨도 검색어를 유지할 수 있다.
-4. Controller가 넘기는 Model 값(<code>heading</code>)으로 하나의 폼 템플릿에서 등록·수정 화면 제목을 구분할 수 있다.
-5. 자동 테스트(H2)와 직접 실행 검증(MySQL, T01~T17)으로 수정 결과를 확인하고, 실행 설명서와 함께 다른 PC에서 재실행되는 프로젝트를 제출할 수 있다.
 
 <toggle heading="h1">
 학습 프로젝트 구조
@@ -72,7 +62,7 @@ database
 data
 </td>
 <td>
-  • defects.csv, <br />  • test-cases.csv,<br />  • submission-checklist.md
+  • defects.csv, <br />  • test-cases.csv,<br />  • [submission-checklist.md](http://submission-checklist.md)
 </td>
 <td>
   • 결함 기록 <br />  • 검증 기록 <br />  • 제출 점검 사항
@@ -80,23 +70,11 @@ data
 </tr>
 </table>
 
-<ul>
-<li>
-내려받기 (Google Drive 15주차 폴더):
-</li>
-<li>
-start project: [Week15\_member-crud-start.zip](https://drive.google.com/file/d/1E0thxIdbfJ1Od4oQDvWyWykuR9Ysl_g0/view?usp=drivesdk)
-</li>
-<li>
-complete project: [Week15\_member-crud-complete.zip](https://drive.google.com/file/d/1iW-vOFK-ZvY6Auktordfd2qDzX59D-w6/view?usp=drivesdk)
-</li>
-<li>
-두 ZIP 모두 프로젝트와 database·data 폴더를 함께 담고 있습니다.
-</li>
-<li>
-폴더 구성은 [GitHub Week15](https://github.com/itlects/2026-2_javaapp/tree/main/Week15)에서 바로 볼 수 있습니다.
-</li>
-</ul>
+- 내려받기 (Google Drive 15주차 폴더):
+- start project: [Week15\_member-crud-start.zip](https://drive.google.com/file/d/1E0thxIdbfJ1Od4oQDvWyWykuR9Ysl_g0/view?usp=drivesdk)
+- complete project: [Week15\_member-crud-complete.zip](https://drive.google.com/file/d/1iW-vOFK-ZvY6Auktordfd2qDzX59D-w6/view?usp=drivesdk)
+- 두 ZIP 모두 프로젝트와 database·data 폴더를 함께 담고 있습니다.
+- 폴더 구성은 [GitHub Week15](https://github.com/itlects/2026-2_javaapp/tree/main/Week15)에서 바로 볼 수 있습니다.
 </toggle>
 
 <toggle heading="h1">
@@ -115,14 +93,8 @@ complete project: [Week15\_member-crud-complete.zip](https://drive.google.com/fi
 
 ![보완 후 회원 목록](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week15/assets/w15_after_list.png)
 
-<ul>
-<li>
-이름·이메일 검색, 총 인원과 페이지, 가입일, 5명씩 나누어 보기와 다음 링크가 생겼습니다.
-</li>
-<li>
-아래는 "자바"로 검색한 결과입니다.
-</li>
-</ul>
+- 이름·이메일 검색, 총 인원과 페이지, 가입일, 5명씩 나누어 보기와 다음 링크가 생겼습니다.
+- 아래는 "자바"로 검색한 결과입니다.
 
 !["자바" 검색 결과](../assets/w15_after_search.png)
 
@@ -174,7 +146,7 @@ IDE
 DB
 </td>
 <td>
-  • MySQL Community Server 8.0.46, <br />  • localhost:3306, <br />  • 데이터베이스 javaapp14 (14주차와 같음)
+  • MySQL Community Server 8.0.46, <br />  • [localhost:3306](http://localhost:3306), <br />  • 데이터베이스 javaapp14 (14주차와 같음)
 </td>
 </tr>
 <tr>
@@ -211,14 +183,8 @@ DB 도구
 </tr>
 </table>
 
-<ul>
-<li>
-14주차 DB(javaapp14)와 계정을 그대로 사용합니다.
-</li>
-<li>
-기존 Tomcat이 8080을 쓰고 있으면 먼저 중지합니다.
-</li>
-</ul>
+- 14주차 DB(javaapp14)와 계정을 그대로 사용합니다.
+- 기존 Tomcat이 8080을 쓰고 있으면 먼저 중지합니다.
 </toggle>
 
 <toggle heading="h2">
@@ -234,21 +200,34 @@ DB 도구
 </toggle>
 </toggle>
 
-# 단계별 실습하기
+<toggle heading="h1">
+단계별 실습하기
 
 <callout icon="▶️" color="green_bg">
-<b>각 단계는 끝나면 바로 실행됩니다.</b> 한 단계의 파일을 <b>모두</b> 고친 뒤 ① <code>MemberApplication</code> → Run As → Java Application으로 실행해 "확인" 항목을 보고, ② 프로젝트 우클릭 → Run As → Maven test로 테스트 통과를 확인한 다음 다음 단계로 넘어갑니다. 단계 중간(파일 일부만 고친 상태)에서는 컴파일 오류나 화면 오류가 날 수 있습니다.
+<p>
+<b>각 단계는 끝나면 바로 실행됩니다.</b> 
+</p>
+
+<ul>
+<li>
+한 단계의 파일을 <b>모두</b> 고친 뒤 ① <code>MemberApplication</code> → Run As → Java Application으로 실행해 "확인" 항목을 보고, ② 프로젝트 우클릭 → Run As → Maven test로 테스트 통과를 확인한 다음 다음 단계로 넘어갑니다. 
+</li>
+<li>
+단계 중간(파일 일부만 고친 상태)에서는 컴파일 오류나 화면 오류가 날 수 있습니다.
+</li>
+</ul>
 </callout>
 
 | 단계 | 고치는 결함 | 끝난 뒤 확인 | Maven test |
 | --- | --- | --- | --- |
-| 1~2단계 | — (보완 전 상태 확인) | 회원 7명이 한 화면에, 검색 없음 | 2개 통과 |
+| 1\~2단계 | — (보완 전 상태 확인) | 회원 7명이 한 화면에, 검색 없음 | 2개 통과 |
 | 3단계 CSRF 보호 | D03 (P1) | 폼 소스에 <code>_csrf</code>, 토큰 없는 POST는 403 | 2개 통과 |
 | 4단계 검색·페이징 | D01·D02 (P2) | 검색, 5명씩, 이동 시 q 유지 | 3개 통과 |
 | 5단계 화면 다듬기 | D04 (P3) | "회원 등록"/"회원 수정", 가입일 | 3개 통과 |
 | 6단계 최종 테스트 | — | 테스트 교체 | 3개 통과 |
 
-## 1단계 — 출발 프로젝트 가져오기와 DB 준비
+<toggle heading="h2">
+1단계 — 출발 프로젝트 가져오기와 DB 준비
 
 1. <code>Week15_member-crud-start.zip</code>을 내려받아 작업 폴더(예: <code>C:\javaapp\week15</code>)에 풉니다. 안에 <code>member-crud-start</code>, <code>database</code>, <code>data</code> 폴더가 있습니다.
 2. Eclipse에서 File → Import → Maven → Existing Maven Projects → 압축을 푼 <code>member-crud-start</code>를 선택합니다. 14주차 member-crud가 이미 Workspace에 있으면 이름이 같으므로 14주차 프로젝트를 먼저 닫거나 다른 Workspace를 사용합니다.
@@ -278,11 +257,13 @@ SELECT COUNT(*) AS total FROM members;
 ```
 
 마지막 SELECT에서 total이 7 이상이면 준비가 끝난 것입니다.
+</toggle>
 
-## 2단계 — 보완 전 상태 실행과 결함 기록
+<toggle heading="h2">
+2단계 — 보완 전 상태 실행과 결함 기록
 
 1. Run → Run Configurations → Java Application → MemberApplication → Environment에서 <code>DB_PASSWORD</code>(14주차 계정 암호)를 추가합니다. 사용자명이 javaapp14가 아니면 <code>DB_USER</code>도 추가합니다.
-2. MemberApplication을 실행하고 http://localhost:8080/members 를 엽니다.
+2. MemberApplication을 실행하고 [http://localhost:8080/members](http://localhost:8080/members) 를 엽니다.
 3. 아래를 직접 확인하고 <code>data/defects.csv</code>의 "실제결과(보완 전)" 칸을 자기 화면 기준으로 고칩니다.
 4. 프로젝트 우클릭 → Run As → Maven test를 실행해 14주차 테스트 2개가 통과하는지 확인합니다. 이후 단계에서 기능을 고친 뒤에도 이 테스트가 계속 통과해야 합니다.
 
@@ -365,16 +346,12 @@ P3
 </tr>
 </table>
 
-<ul>
-<li>
-우선순위는 숫자가 작을수록 높습니다. 이 워크북도 <b>D03(P1) → D01·D02(P2) → D04(P3)</b> 순서로 고칩니다.
-</li>
-<li>
-각 단계가 끝날 때마다 실행과 Maven test로 확인하세요.
-</li>
-</ul>
+- 우선순위는 숫자가 작을수록 높습니다. 이 워크북도 <b>D03(P1) → D01·D02(P2) → D04(P3)</b> 순서로 고칩니다.
+- 각 단계가 끝날 때마다 실행과 Maven test로 확인하세요.
+</toggle>
 
-## 3단계 — CSRF 보호 추가 (D03, P1)
+<toggle heading="h2">
+3단계 — CSRF 보호 추가 (D03, P1)
 
 ### 3-1. Security 의존성 추가
 
@@ -411,12 +388,52 @@ P3
 2. <b>모든 주소를 로그인 없이 열 수 있습니다.</b> <code>/members</code>, <code>/members/new</code>, 수정·삭제 요청까지 그대로 쓸 수 있습니다.
 3. <b>CSRF 보호는 켜 둡니다.</b> 따로 끄지 않으므로 기본값(켜짐) 그대로입니다.
 
-| 코드 | 의미 |
-| --- | --- |
-| <code>@Configuration</code> + <code>@Bean SecurityFilterChain</code> | 기본 보안 설정 대신 이 클래스의 설정을 사용 |
-| <code>authorizeHttpRequests(auth -> auth.anyRequest().permitAll())</code> | 모든 요청을 로그인 없이 허용 → 기본 로그인 화면이 나오지 않음 |
-| <code>.csrf(...)</code>를 쓰지 않음 | CSRF 보호가 기본값(켜짐) 그대로 유지 |
-| <code>@Bean InMemoryUserDetailsManager noUsers()</code> | 빈 사용자 목록을 등록 → 기본 계정 <code>user</code>와 임시 비밀번호를 만들지 않음 |
+<table header-row="true">
+<colgroup>
+<col />
+<col width="381" />
+</colgroup>
+<tr>
+<td>
+코드
+</td>
+<td>
+의미
+</td>
+</tr>
+<tr>
+<td>
+<code>@Configuration</code>  • <code>@Bean SecurityFilterChain</code>
+</td>
+<td>
+기본 보안 설정 대신 이 클래스의 설정을 사용
+</td>
+</tr>
+<tr>
+<td>
+<code>authorizeHttpRequests(auth -> auth.anyRequest().permitAll())</code>
+</td>
+<td>
+모든 요청을 로그인 없이 허용 → 기본 로그인 화면이 나오지 않음
+</td>
+</tr>
+<tr>
+<td>
+<code>.csrf(...)</code>를 쓰지 않음
+</td>
+<td>
+CSRF 보호가 기본값(켜짐) 그대로 유지
+</td>
+</tr>
+<tr>
+<td>
+<code>@Bean InMemoryUserDetailsManager noUsers()</code>
+</td>
+<td>
+빈 사용자 목록을 등록 → 기본 계정 <code>user</code>와 임시 비밀번호를 만들지 않음
+</td>
+</tr>
+</table>
 
 <b>CSRF 토큰 검증 흐름</b>
 
@@ -424,7 +441,10 @@ P3
 2. 저장·삭제(POST) 때 폼 값과 함께 토큰이 서버로 갑니다.
 3. 서버는 받은 토큰을 세션의 토큰과 비교해 같으면 Controller로 보내고, 없거나 다르면 403으로 거부합니다. 다른 사이트는 이 토큰 값을 알 수 없으므로 위조 요청이 막힙니다.
 
-### 3-3. src/main/java/edu/javaapp/member/WebSecurity.java (새 파일)
+### 3-3. WebSecurity 클래스 만들기
+
+<toggle heading="h3">
+src/main/java/edu/javaapp/member/[WebSecurity.java](http://WebSecurity.java) (새 파일)
 
 ```java
 package edu.javaapp.member;
@@ -451,6 +471,7 @@ public class WebSecurity {
     }
 }
 ```
+</toggle>
 
 - 템플릿은 고칠 필요가 없습니다. <code>th:action</code>으로 만든 POST 폼(등록·수정·삭제)에는 <code>_csrf</code> 숨은 입력이 자동으로 들어갑니다.
 - <code>application.properties</code>의 첫 줄은 <code>spring.application.name=week15-member-crud</code>로 바꿉니다(선택).
@@ -459,7 +480,8 @@ public class WebSecurity {
 
 CSRF 보호가 켜지면 14주차 테스트의 POST 요청 5개가 모두 403으로 실패합니다. 테스트에서는 <code>.with(csrf())</code>로 토큰을 붙여 보냅니다. import 1줄을 추가하고 <code>post(...)</code> 다섯 곳 뒤에 <code>.with(csrf())</code>를 붙인 전체 파일은 다음과 같습니다.
 
-#### src/test/java/edu/javaapp/member/MemberFlowTest.java (수정)
+<toggle heading="h3">
+src/test/java/edu/javaapp/member/[MemberFlowTest.java](http://MemberFlowTest.java) (수정)
 
 ```java
 package edu.javaapp.member;
@@ -523,34 +545,28 @@ class MemberFlowTest {
     }
 }
 ```
+</toggle>
 
 ### 3-5. 3단계 확인
 
-1. 실행 후 http://localhost:8080/members 가 <b>로그인 화면 없이</b> 그대로 열립니다.
+1. 실행 후 [http://localhost:8080/members](http://localhost:8080/members) 가 <b>로그인 화면 없이</b> 그대로 열립니다.
 2. 콘솔에 "Using generated security password"가 출력되지 않습니다.
 3. 회원 등록 화면에서 Ctrl+U(페이지 소스)를 열면 <code>name="_csrf"</code> 숨은 입력이 보입니다.
 4. 회원 등록·수정·삭제가 이전처럼 정상 동작합니다.
 5. 토큰 없는 POST가 403으로 거부되는지 확인합니다(T14 확인 방법은 7단계 참고).
 6. Maven test 2개가 통과합니다.
+</toggle>
 
-## 4단계 — 검색·페이징 (D01·D02, P2)
+<toggle heading="h2">
+4단계 — 검색·페이징 (D01·D02, P2)
 
-<ul>
-<li>
-한 페이지 결과를 담는 <code>MemberPage</code>를 새로 만듭니다.
-</li>
-<li>
-DAO의 <code>findAll()</code>은 검색어와 페이지를 받는 <code>search()</code>·<code>count()</code>로 바꾸고, Service의 <code>list()</code>는 <code>search(keyword, page)</code>로 바꿉니다.
-</li>
-<li>
-Controller는 <code>q</code>·<code>page</code> 파라미터를 받고, 음수 페이지나 100자를 넘는 검색어는 400(Bad Request)으로 거부합니다.
-</li>
-<li>
-목록 화면에 검색 폼, 총 인원과 페이지, 이전·다음 링크를 넣습니다. 아래 6개 파일을 <b>모두</b> 고친 뒤 실행합니다.
-</li>
-</ul>
+- 한 페이지 결과를 담는 <code>MemberPage</code>를 새로 만듭니다.
+- DAO의 <code>findAll()</code>은 검색어와 페이지를 받는 <code>search()</code>·<code>count()</code>로 바꾸고, Service의 <code>list()</code>는 <code>search(keyword, page)</code>로 바꿉니다.
+- Controller는 <code>q</code>·<code>page</code> 파라미터를 받고, 음수 페이지나 100자를 넘는 검색어는 400(Bad Request)으로 거부합니다.
+- 목록 화면에 검색 폼, 총 인원과 페이지, 이전·다음 링크를 넣습니다. 아래 6개 파일을 <b>모두</b> 고친 뒤 실행합니다.
 
-### src/main/java/edu/javaapp/member/MemberPage.java (새 파일)
+<toggle heading="h3">
+src/main/java/edu/javaapp/member/[MemberPage.java](http://MemberPage.java) (새 파일)
 
 ```java
 package edu.javaapp.member;
@@ -570,8 +586,10 @@ public record MemberPage(List<Member> members, String keyword, int page, int siz
     }
 }
 ```
+</toggle>
 
-### src/main/java/edu/javaapp/member/MemberDao.java (수정)
+<toggle heading="h3">
+src/main/java/edu/javaapp/member/[MemberDao.java](http://MemberDao.java) (수정)
 
 ```java
 package edu.javaapp.member;
@@ -629,12 +647,14 @@ public class MemberDao {
     }
 }
 ```
+</toggle>
 
 - <code>LIMIT ? OFFSET ?</code> — 한 페이지 5명, 2페이지(page=1)는 OFFSET 5부터 읽습니다.
 - <code>LOCATE(?, name) > 0</code> — 검색어를 <code>?</code>에 바인딩하므로 <code>%</code>, <code>_</code>, <code>' OR 1=1 --</code>도 일반 문자로 검색됩니다. 검색어가 빈 문자열이면 전체가 나옵니다.
 - <code>ORDER BY id DESC</code>로 정렬을 고정해 페이지마다 순서가 섞이지 않게 합니다.
 
-### src/main/java/edu/javaapp/member/MemberService.java (수정)
+<toggle heading="h3">
+src/main/java/edu/javaapp/member/[MemberService.java](http://MemberService.java) (수정)
 
 ```java
 package edu.javaapp.member;
@@ -693,8 +713,10 @@ public class MemberService {
     }
 }
 ```
+</toggle>
 
-### src/main/java/edu/javaapp/member/MemberController.java (수정)
+<toggle heading="h3">
+src/main/java/edu/javaapp/member/[MemberController.java](http://MemberController.java) (수정)
 
 바뀐 곳은 import 2줄과 <code>list()</code> 메서드입니다. 나머지는 14주차와 같습니다.
 
@@ -796,8 +818,10 @@ public class MemberController {
     }
 }
 ```
+</toggle>
 
-### src/main/resources/templates/members/list.html (수정)
+<toggle heading="h3">
+src/main/resources/templates/members/list.html (수정)
 
 링크를 <code>@{/members(q=...,page=...)}</code>로 만들면 검색어가 주소에 함께 실려 페이지를 옮겨도 유지됩니다.
 
@@ -857,8 +881,10 @@ public class MemberController {
 </body>
 </html>
 ```
+</toggle>
 
-### src/main/resources/static/style.css (맨 아래에 추가)
+<toggle heading="h3">
+src/main/resources/static/style.css (맨 아래에 추가)
 
 ```css
 .search { margin-top: 24px; }
@@ -867,6 +893,7 @@ public class MemberController {
 .pages { margin-top: 16px; }
 .pages a { margin-right: 16px; }
 ```
+</toggle>
 
 ### 테스트 추가
 
@@ -901,23 +928,21 @@ public class MemberController {
 ### 4단계 확인
 
 1. 목록에 "총 7명 · 1 / 2 페이지"와 5행, "다음" 링크가 보입니다(T01·T02).
-2. "자바"로 검색하면 자바가 들어간 회원만 보이고, 다음 페이지로 가도 주소에 <code>q=</code>가 남습니다(T03·T04).
+2. "자바"로 검색하면 자바가 들어간 회원(김자바·정자바 2명)만 보입니다(T03).
+3. "example"로 검색하면 7명이 나오므로 "다음"을 눌러 보세요. 2페이지 주소에도 <code>q=example</code>이 남고 검색 결과가 이어집니다(T04).
 3. "없는사람"으로 검색하면 "검색 결과가 없습니다."가 보입니다(T05).
 4. <code>/members?page=-1</code>은 400입니다(T07).
 5. Maven test 3개가 통과합니다.
+</toggle>
 
-## 5단계 — 화면 다듬기 (D04, P3)
+<toggle heading="h2">
+5단계 — 화면 다듬기 (D04, P3)
 
-<ul>
-<li>
-목록에 가입일을 보여 주도록 <code>Member</code>에 <code>createdAt</code>을 추가하고, DAO가 <code>created_at</code>을 함께 읽게 합니다.
-</li>
-<li>
-등록·수정 화면에는 Controller가 <code>heading</code>을 넘겨 제목을 구분합니다. 아래 5개 파일을 <b>모두</b> 고친 뒤 실행합니다.
-</li>
-</ul>
+- 목록에 가입일을 보여 주도록 <code>Member</code>에 <code>createdAt</code>을 추가하고, DAO가 <code>created_at</code>을 함께 읽게 합니다.
+- 등록·수정 화면에는 Controller가 <code>heading</code>을 넘겨 제목을 구분합니다. 아래 5개 파일을 <b>모두</b> 고친 뒤 실행합니다.
 
-### src/main/java/edu/javaapp/member/Member.java (수정)
+<toggle heading="h3">
+src/main/java/edu/javaapp/member/[Member.java](http://Member.java) (수정)
 
 ```java
 package edu.javaapp.member;
@@ -927,8 +952,10 @@ import java.time.LocalDateTime;
 public record Member(Long id, String name, String email, String phone, LocalDateTime createdAt) {
 }
 ```
+</toggle>
 
-### src/main/java/edu/javaapp/member/MemberDao.java (수정)
+<toggle heading="h3">
+src/main/java/edu/javaapp/member/[MemberDao.java](http://MemberDao.java) (수정)
 
 4단계 코드에서 RowMapper에 <code>created_at</code> 읽기를 추가하고, SELECT 두 곳(<code>search</code>, <code>findById</code>)에 <code>created_at</code>을 넣습니다.
 
@@ -989,8 +1016,10 @@ public class MemberDao {
     }
 }
 ```
+</toggle>
 
-### src/main/java/edu/javaapp/member/MemberController.java (수정)
+<toggle heading="h3">
+src/main/java/edu/javaapp/member/[MemberController.java](http://MemberController.java) (수정)
 
 4단계 코드에서 <code>model.addAttribute("heading", ...)</code> 4줄을 추가합니다.
 
@@ -1096,18 +1125,13 @@ public class MemberController {
     }
 }
 ```
+</toggle>
 
 <callout icon="💡" color="gray_bg">
 <b>heading으로 제목 구분하기(D04)</b>
 
-<ul>
-<li>
-등록 화면과 수정 화면은 같은 <code>form.html</code>을 함께 씁니다. 14주차에는 제목이 <code><h1>회원 입력</h1></code>으로 고정돼 두 화면 모두 "회원 입력"으로 보였습니다.
-</li>
-<li>
-이제 어떤 화면인지 아는 Controller가 <code>model.addAttribute("heading", "회원 등록")</code>처럼 제목을 Model에 담아 넘기고, <code>form.html</code>은 <code><h1 th:text="${heading}"></code>로 그 값을 출력합니다.
-</li>
-</ul>
+- 등록 화면과 수정 화면은 같은 <code>form.html</code>을 함께 씁니다. 14주차에는 제목이 <code><h1>회원 입력</h1></code>으로 고정돼 두 화면 모두 "회원 입력"으로 보였습니다.
+- 이제 어떤 화면인지 아는 Controller가 <code>model.addAttribute("heading", "회원 등록")</code>처럼 제목을 Model에 담아 넘기고, <code>form.html</code>은 <code><h1 th:text="${heading}"></code>로 그 값을 출력합니다.
 </callout>
 
 | 메서드 | 상황 | heading |
@@ -1119,7 +1143,8 @@ public class MemberController {
 
 - 검증 오류 때도 Controller가 <code>"members/form"</code>을 다시 반환하므로 네 곳 모두 넣어야 합니다. 하나라도 빠뜨리면 그 경우 <code>heading</code> 값이 없어 제목이 사라집니다. 폼을 보낼 주소인 <code>action</code>을 네 곳에 넣는 것과 같은 이유입니다.
 
-### src/main/resources/templates/members/form.html (수정)
+<toggle heading="h3">
+src/main/resources/templates/members/form.html (수정)
 
 ```html
 <!DOCTYPE html>
@@ -1149,17 +1174,13 @@ public class MemberController {
 </body>
 </html>
 ```
+</toggle>
 
-<ul>
-<li>
-바뀐 곳은 <code><title></code>과 <code><h1></code> 두 줄뿐입니다.
-</li>
-<li>
-<code>th:text="${heading}"</code>으로 "회원 등록"/"회원 수정"이 표시됩니다.
-</li>
-</ul>
+- 바뀐 곳은 <code><title></code>과 <code><h1></code> 두 줄뿐입니다.
+- <code>th:text="${heading}"</code>으로 "회원 등록"/"회원 수정"이 표시됩니다.
 
-### src/main/resources/templates/members/list.html (수정)
+<toggle heading="h3">
+src/main/resources/templates/members/list.html (수정)
 
 4단계 코드에서 "가입일" 머리글과 칸을 추가하고, 빈 목록 안내의 <code>colspan</code>을 6으로 바꿉니다.
 
@@ -1220,6 +1241,7 @@ public class MemberController {
 </body>
 </html>
 ```
+</toggle>
 
 ### 테스트 수정
 
@@ -1241,19 +1263,16 @@ mvc.perform(get("/members/" + id + "/edit")).andExpect(status().isOk())
 2. 이름을 비우고 저장해 오류가 나도 제목이 그대로 보입니다.
 3. 목록에 가입일(yyyy-MM-dd)이 보입니다.
 4. Maven test 3개가 통과합니다. 여기까지 하면 소스는 member-crud-complete와 같습니다.
+</toggle>
 
-## 6단계 — 자동 테스트 최종 정리
+<toggle heading="h2">
+6단계 — 자동 테스트 최종 정리
 
-<ul>
-<li>
-완성본의 테스트로 교체합니다. 3~5단계 테스트에 더해 폼에 <code>_csrf</code>가 들어가는지, <b>토큰 없는 POST가 403으로 거부되는지</b>, 총 인원 표시를 함께 확인합니다.
-</li>
-<li>
-교체한 뒤 <code>프로젝트 우클릭 → Run As → Maven test</code>를 실행합니다. 3개가 모두 통과해야 합니다.
-</li>
-</ul>
+- 완성본의 테스트로 교체합니다. 3\~5단계 테스트에 더해 폼에 <code>_csrf</code>가 들어가는지, <b>토큰 없는 POST가 403으로 거부되는지</b>, 총 인원 표시를 함께 확인합니다.
+- 교체한 뒤 <code>프로젝트 우클릭 → Run As → Maven test</code>를 실행합니다. 3개가 모두 통과해야 합니다.
 
-### src/test/java/edu/javaapp/member/MemberFlowTest.java (교체)
+<toggle heading="h3">
+src/test/java/edu/javaapp/member/[MemberFlowTest.java](http://MemberFlowTest.java) (교체)
 
 ```java
 package edu.javaapp.member;
@@ -1347,6 +1366,7 @@ class MemberFlowTest {
     }
 }
 ```
+</toggle>
 
 자동 테스트는 H2 DB를 사용합니다.
 
@@ -1360,8 +1380,10 @@ class MemberFlowTest {
 - MySQL이 꺼져 있거나 암호를 몰라도 누구 PC에서나 테스트가 돌아갑니다.
 - 테스트가 실제 <code>javaapp14</code> 데이터를 건드리지 않습니다.
 - <code>MODE=MySQL</code> 옵션으로 MySQL 문법을 흉내 내서 같은 SQL을 그대로 시험할 수 있습니다.
+</toggle>
 
-## 7단계 — 직접 실행 검증
+<toggle heading="h2">
+7단계 — 직접 실행 검증
 
 <code>data/test-cases.csv</code>의 실제결과·판정을 채웁니다.
 
@@ -1370,7 +1392,7 @@ class MemberFlowTest {
 | T01 | 회원 7명에서 /members | 총 7명 · 1 / 2 페이지, 5행, "다음" 링크 |
 | T02 | 다음 클릭 | 2페이지에 2행, "이전" 링크 |
 | T03 | 검색어 "자바" | 자바가 들어간 회원만 표시 |
-| T04 | 검색 후 다음 페이지 | 주소에 q 유지 |
+| T04 | 검색어 "example"(7명) 후 다음 페이지 | 주소에 q=example 유지, 2페이지에 2명 |
 | T05 | 검색어 "없는사람" | "검색 결과가 없습니다." |
 | T06 | 검색어 % | 일반 문자로 검색되어 0명 |
 | T07 | /members?page=-1 또는 page=abc | 400 |
@@ -1407,18 +1429,20 @@ class MemberFlowTest {
 6. 403(Forbidden) 오류 화면이 나오고, 목록과 Workbench에서 그 회원이 저장되지 않았으면 통과입니다.
 
 뒤로 가기로 돌아와 화면을 새로고침하면 토큰이 다시 들어가므로, 그다음 저장은 정상 동작합니다. 보완 전(14주차) 프로젝트에서는 3번에서 <code>_csrf</code>가 검색되지 않습니다(D03).
+</toggle>
 
-## 8단계 — 실행 설명서와 제출
+<toggle heading="h2">
+8단계 — 실행 설명서와 제출
 
 1. <code>data/defects.csv</code>에 고친 항목의 원인·수정파일·재검증 결과를 적고 상태를 완료로 바꿉니다.
 2. 보완 전·후 화면과 Workbench 조회 결과, Maven test 결과를 evidence 폴더에 넣습니다.
-3. 프로젝트 폴더에 README.md(실행 설명서)를 만듭니다. 아래는 완성본의 README입니다.
+3. 프로젝트 폴더에 [README.md](http://README.md)(실행 설명서)를 만듭니다. 아래는 완성본의 README입니다.
 4. 다른 폴더에 압축을 풀어 SQL → 환경변수 → 실행 → T01\~T17 순서로 다시 확인합니다.
 5. 소스·SQL·README·data·evidence를 <code>Week15_학번_성명.zip</code>으로 묶습니다. target 폴더와 암호는 넣지 않습니다.
 
-### member-crud-complete/README.md
+### member-crud-complete/[README.md](http://README.md)
 
-README.md는 마크다운(.md)으로 작성하며, GitHub나 Eclipse 미리보기에서는 아래처럼 표로 보입니다. 원문은 <code>member-crud-complete/README.md</code> 파일에서 확인합니다.
+[README.md](http://README.md)는 마크다운(.md)으로 작성하며, GitHub나 Eclipse 미리보기에서는 아래처럼 표로 보입니다. 원문은 <code>member-crud-complete/README.md</code> 파일에서 확인합니다.
 
 <b>실행 설명서 — Week15 회원 주소록 (member-crud 1.1.0)</b>
 
@@ -1426,11 +1450,11 @@ README.md는 마크다운(.md)으로 작성하며, GitHub나 Eclipse 미리보�
 | --- | --- |
 | 프로젝트 | 14주차 member-crud를 15주차에 보완한 완성본 |
 | JDK / IDE | JDK 21 / Eclipse IDE for Enterprise Java and Web Developers 2025-09 |
-| DB | MySQL 8.0.46, localhost:3306, 데이터베이스 javaapp14 |
-| SQL 실행 순서 | ../database/01_setup.sql → 02_seed.sql → 03_more_seed.sql (이미 14주차에 실행했다면 03만) |
-| 환경변수 | DB_USER(기본값 javaapp14), DB_PASSWORD |
+| DB | MySQL 8.0.46, [localhost:3306](http://localhost:3306), 데이터베이스 javaapp14 |
+| SQL 실행 순서 | ../database/01\_setup.sql → 02\_seed.sql → 03\_more\_seed.sql |
+| 환경변수 | DB\_USER(기본값 javaapp14), DB\_PASSWORD (root / 1234 사용함) |
 | 실행 | Eclipse에서 MemberApplication → Run As → Java Application |
-| 접속 URL | http://localhost:8080/members |
+| 접속 URL | [http://localhost:8080/members](http://localhost:8080/members) |
 | 자동 테스트 | Run As → Maven test (H2 MySQL 호환 모드, 3개) |
 
 <b>15주차에 보완한 기능</b>
@@ -1446,8 +1470,10 @@ README.md는 마크다운(.md)으로 작성하며, GitHub나 Eclipse 미리보�
 
 - 로그인과 사용자별 권한은 없다(수업용 개인 PC 실행).
 - DB가 멈추면 기본 오류 화면이 보인다.
+</toggle>
 
-## 자주 만나는 오류
+<toggle heading="h2">
+자주 만나는 오류
 
 | 증상 | 확인 및 해결 |
 | --- | --- |
@@ -1463,73 +1489,13 @@ README.md는 마크다운(.md)으로 작성하며, GitHub나 Eclipse 미리보�
 | Port 8080 in use | 실행 중인 14주차 앱이나 Tomcat 중지 |
 
 보충 과제: DB가 멈췄을 때 오류 스택 대신 503 안내 화면을 보여 주는 <code>@ControllerAdvice</code>를 추가하고, MySQL 서비스를 중지·재시작하며 확인합니다.
+</toggle>
 
-## 다운로드 및 검증 결과
+<toggle heading="h2">
+다운로드 및 검증 결과
 
 [Week15\_member-crud-start.zip](https://drive.google.com/file/d/1E0thxIdbfJ1Od4oQDvWyWykuR9Ysl_g0/view?usp=drivesdk) · [Week15\_member-crud-complete.zip](https://drive.google.com/file/d/1iW-vOFK-ZvY6Auktordfd2qDzX59D-w6/view?usp=drivesdk) · [GitHub Week15](https://github.com/itlects/2026-2_javaapp/tree/main/Week15)
 
 Java 21 · Maven 3.9.11에서 각 단계가 끝난 상태를 그대로 빌드해 테스트했습니다. 2단계(start) 2개, 3단계 2개, 4단계 3개, 5단계 3개, 6단계(complete) 3개가 모두 통과했습니다(실패 0 · 오류 0). H2 MySQL 호환 모드 검증이며 실제 MySQL 8.0.46 결과는 7단계 표로 확인합니다.
-
-# 학습 정리
-
-| 주제 | 정리 |
-| --- | --- |
-| 완성의 기준 | 화면 표시, DB 저장, 잘못된 입력 처리, 다른 PC에서의 재실행이 모두 되어야 완성입니다. |
-| 결함 기록과 우선순위 | 재현 절차 → 예상 결과 → 실제 결과 → 원인 → 수정 → 재검증 순서로 기록하고, 숫자가 작은 P1부터 처리합니다(P1 → P2 → P3). |
-| Spring Security (D03) | 의존성만 추가하면 모든 주소가 잠기고 <code>/login</code>으로 이동합니다. <code>permitAll()</code>과 빈 사용자 목록으로 로그인 없이 열어 두고, CSRF 보호는 기본값(켜짐)으로 씁니다. |
-| CSRF 토큰 | <code>th:action</code> 폼에 <code>_csrf</code> 숨은 입력이 자동으로 들어가고, 서버가 세션의 토큰과 비교합니다. 토큰이 없거나 다르면 403으로 거부되고 DB는 바뀌지 않습니다. |
-| 검색·페이징 (D01·D02) | 검색어와 페이지 위치를 모두 <code>?</code>에 바인딩합니다(<code>LOCATE(?)</code>, <code>LIMIT ? OFFSET ?</code>). <code>ORDER BY id DESC</code>로 순서를 고정하고, 이전·다음 링크에 <code>q</code>를 함께 넘겨 검색 조건을 유지합니다. |
-| 화면 제목 (D04) | 등록·수정은 같은 <code>form.html</code>을 쓰므로 Controller가 <code>heading</code>을 Model에 담아 넘깁니다. 검증 오류로 폼을 다시 보여 줄 때도 포함해 네 곳에 넣습니다. |
-| 단계별 확인 | 한 단계의 파일을 모두 고친 뒤 실행과 Maven test로 확인하고 다음 단계로 넘어갑니다. |
-| 자동 테스트와 직접 검증 | 자동 테스트는 H2 메모리 DB를 쓰고 POST에 <code>.with(csrf())</code>를 붙입니다. 앱 실행은 MySQL이므로 실제 동작은 T01~T17로 직접 확인합니다. |
-| 제출 | 소스·SQL·README·defects.csv·test-cases.csv·evidence를 묶고, target 폴더와 암호는 제외합니다. 다른 폴더에서 다시 풀어 실행되는지 확인합니다. |
-
-# 복습문제
-
-워크북 1~8단계를 마친 뒤 풀어 봅니다. 괄호 안은 관련 단계입니다.
-
-## 객관식 - 각 문항에서 하나 선택
-
-1. 결함 D01·D02는 P2, D03은 P1, D04는 P3이다. 가장 먼저 고칠 결함은? (2단계) ① D04 ② D01 ③ D03 ④ 순서와 관계없음
-2. 설정 클래스 없이 Spring Security 의존성만 추가하고 /members를 열면? (3단계) ① 목록이 그대로 나온다 ② 기본 로그인 화면(/login)으로 이동한다 ③ 404가 나온다 ④ CSRF 보호가 꺼진다
-3. `authorizeHttpRequests(auth -> auth.anyRequest().permitAll())`의 의미는? (3단계) ① 모든 요청을 로그인 없이 허용 ② CSRF 보호를 끔 ③ 모든 요청을 차단 ④ 관리자만 허용
-4. 빈 `InMemoryUserDetailsManager`를 빈으로 등록하는 이유는? (3단계) ① CSRF 토큰을 만들기 위해 ② 기본 계정 user와 임시 비밀번호를 만들지 않게 하려고 ③ DB에 연결하려고 ④ 세션을 끄려고
-5. Security를 추가한 직후 14주차 테스트의 POST가 실패했다. 응답 코드와 해결 방법은? (3단계) ① 404 — URL 수정 ② 403 — 요청에 `.with(csrf())` 추가 ③ 405 — GET으로 변경 ④ 500 — DB 재시작
-6. 한 페이지 5명일 때 `/members?page=2`가 읽는 OFFSET은? (4단계) ① 2 ② 5 ③ 10 ④ 15
-7. 검색어로 `%`를 입력하면 0명이 나오는 이유는? (4단계) ① `LOCATE(?)`에 바인딩되어 %가 일반 문자로 검색되기 때문 ② SQL 오류가 나서 ③ 검색어가 지워져서 ④ 페이지가 바뀌어서
-8. 다음 페이지로 이동해도 검색어가 유지되는 방법은? (4단계) ① 검색어를 세션에 저장 ② 링크를 `@{/members(q=${result.keyword},page=...)}`로 만들어 q를 함께 넘김 ③ 쿠키에 저장 ④ POST로 다시 전송
-9. `heading`을 `create`·`update`의 검증 오류 경로에도 넣어야 하는 이유는? (5단계) ① 오류 때도 `members/form`을 다시 반환하므로 빠지면 제목이 사라져서 ② 처리 속도를 높이려고 ③ CSRF 토큰을 넣으려고 ④ redirect하려고
-10. 자동 테스트가 H2를 사용하는 것에 대한 설명으로 옳은 것은? (6단계) ① MySQL 실행 확인을 완전히 대신한다 ② MySQL 없이도 돌고 실제 데이터를 건드리지 않지만, MySQL에서의 동작은 T01~T17로 직접 확인한다 ③ 앱 실행도 H2로 한다 ④ H2는 CSRF를 검사하지 않는다
-
-## 단답형
-
-1. `th:action` 폼에 자동으로 들어가는 CSRF 숨은 입력의 name은? (3·7단계)
-2. `/members?page=-1` 또는 검색어가 100자를 넘을 때의 응답 코드는? (4단계)
-3. 회원이 7명이고 한 페이지 5명일 때, 목록 첫 화면에 표시되는 문구를 쓰시오. (4단계)
-4. 워크북의 각 단계를 끝낼 때마다 확인해야 하는 두 가지를 쓰시오.
-5. T14(토큰 없는 POST)를 브라우저에서 확인하는 방법과 통과 기준을 쓰시오. (7단계)
-6. 제출 ZIP에 넣지 않아야 하는 두 가지를 쓰시오. (8단계)
-
-## 정답 및 해설
-
-객관식:
-
-1. ③ D03 — 숫자가 작을수록 우선순위가 높다(P1 → P2 → P3).
-2. ② — 의존성만 추가하면 모든 주소가 잠기고 기본 로그인 화면으로 이동한다.
-3. ① — 인가만 모두 허용할 뿐 CSRF 보호는 기본값(켜짐)으로 남는다.
-4. ② — 콘솔에 Using generated security password가 나오지 않는다.
-5. ② — 테스트 요청에는 토큰이 없으므로 `.with(csrf())`로 넣어 준다.
-6. ③ — OFFSET = page × 5 = 10.
-7. ① — 입력을 SQL 문자열에 더하지 않고 ?에 바인딩한다.
-8. ② — 검색어가 주소(q=)에 실려 다음 요청에도 전달된다.
-9. ① — `action`을 네 곳에 넣는 것과 같은 이유다.
-10. ② — H2는 MySQL 호환 모드일 뿐 실제 MySQL 8.0.46 확인을 대신하지 않는다.
-
-단답형:
-
-- 1) `_csrf`
-- 2) 400 (Bad Request)
-- 3) 총 7명 · 1 / 2 페이지
-- 4) 앱을 실행해 화면이 정상 동작하는지, Maven test가 모두 통과하는지(3단계 2개, 4·5단계 3개)
-- 5) 회원 등록 화면에서 F12 → Elements → `_csrf` 숨은 입력을 삭제하고 저장한다. 403이 나오고 목록·Workbench에 저장되지 않았으면 통과.
-- 6) target 폴더, DB 암호
+</toggle>
+</toggle>

@@ -18,4 +18,9 @@
 
 실행: (14주차 DB가 없다면 01·02 실행) → 03_more_seed.sql → 환경변수 DB_PASSWORD 설정 → MemberApplication 실행 → http://localhost:8080/members.
 
-테스트: start 2개, complete 3개 Maven test 통과(H2 MySQL 호환 모드). 실제 MySQL 결과는 data/test-cases.csv에 기록한다.
+테스트: start 2개, step3 2개, step4·step5·complete 3개 Maven test 통과(H2 MySQL 호환 모드). 실제 MySQL 결과는 data/test-cases.csv에 기록한다. (T04는 "example"로 검색해 7명이 나올 때 다음 페이지로 이동해 확인한다.)
+
+강의 자료(Google Drive):
+- 강의 PPT/PDF: 강의자료-노트2/한국어2·eng2 폴더의 w15-lecture_project-completion_jsp-spring_v3, _eng_v3
+- 나레이션·영상 소개문: 강의-나레이션 폴더의 w15_narration_ko_v3.md, w15_narration_en_v3.md, w15-영상내용.txt
+- 복습문제: Week15_Project_Completion 폴더의 w15_복습문제.docx

@@ -24,8 +24,8 @@ Spring 워크북은 Java Application으로 실행하며 Eclipse Servers에 추�
 | --- | --- | --- |
 | 0~20분 | member-crud-start(14주차 그대로) 기동 및 기능 점검 | 결함 D01~D04 기록 |
 | 20~50분 | 요청 흐름·입력 검증·오류 원인 복습 | 원인과 수정 위치 |
-| 50~100분 | 검색·페이징·화면 보완(워크북 3~5단계) | 검색·페이지 이동 동작 |
-| 100~150분 | CSRF 보호·테스트 갱신(워크북 6~8단계) | 정상·예외 시나리오 검증 |
+| 50~120분 | CSRF 보호(P1) → 검색·페이징(P2) → 화면(P3) 보완(워크북 3~5단계, 단계마다 실행·Maven test) | 토큰 없는 POST 403, 검색·페이지 이동, 제목·가입일 |
+| 120~150분 | 최종 테스트·직접 실행 검증(워크북 6~7단계) | 정상·예외 시나리오 검증 |
 | 150~180분 | 재실행·시연·제출 점검 | 실행 설명서와 최종 ZIP |
 
 180분은 보강 수업 운영 제안이다. 전체 워크북을 새로 만드는 학생은 사전 다운로드 후 진행하고, 기존 프로젝트가 있는 학생은 필요한 단계만 적용한다.
@@ -150,10 +150,10 @@ public List<Member> search(String keyword, int offset, int size) {
 
 1. GitHub Week15의 member-crud-start(14주차 그대로)를 Eclipse로 가져오고 database/03_more_seed.sql을 실행한다.
 2. 보완 전 상태를 실행해 data/defects.csv의 D01(검색 없음)·D02(페이징 없음)·D03(CSRF 보호 없음)·D04(화면 제목·가입일)를 확인·기록한다.
-3. 워크북 3~5단계대로 Member·MemberPage·MemberDao·MemberService·MemberController·list.html·form.html을 고쳐 검색·페이징·화면을 완성한다.
-4. 워크북 6단계대로 Spring Security를 추가해 CSRF 보호를 켠다.
-5. 워크북 7단계의 테스트로 교체하고 Maven test 3개 통과를 확인한다.
-6. data/test-cases.csv의 T01~T17을 직접 실행해 실제 결과를 적는다.
+3. 워크북 3단계대로 Spring Security를 추가해 CSRF 보호를 켜고(P1), 14주차 테스트 POST에 .with(csrf())를 붙여 Maven test 2개 통과를 확인한다.
+4. 워크북 4단계대로 MemberPage·MemberDao·MemberService·MemberController·list.html을 고쳐 검색·페이징을 완성하고(P2) Maven test 3개 통과를 확인한다.
+5. 워크북 5단계대로 Member·MemberDao·MemberController·form.html·list.html을 고쳐 화면 제목과 가입일을 보완한다(P3).
+6. 워크북 6단계의 최종 테스트로 교체해 3개 통과를 확인하고, 7단계대로 data/test-cases.csv의 T01~T17을 직접 실행해 실제 결과를 적는다.
 7. 보완 전후 화면·DB 조회 증거와 README(실행 설명서)를 작성한다. 막히면 member-crud-complete의 같은 파일과 비교한다.
 
 ### 실습 B — 보충 과제
