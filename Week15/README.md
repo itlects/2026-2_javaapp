@@ -8,11 +8,13 @@
 - data/: defects.csv(D01~D04), test-cases.csv(T01~T17), submission-checklist.md
 - assets/: 보완 전·후 화면 캡처
 - docs/workbook.md: 단계별 보완 튜토리얼(노션 워크북과 같은 내용, 순서: CSRF → 검색·페이징 → 화면)
+- example1-jsp-board/: 강의 예제 1 실습용 JSP/Servlet 게시판(12주차 mvc-board 기반, board-start·board-complete·database)
 - steps/step3~step5: 워크북 3~5단계 직후 스냅샷(단계마다 Maven test 통과)
 
 내려받기(Google Drive 15주차 폴더, 프로젝트 + database + data):
 - 출발점 Week15_member-crud-start.zip: https://drive.google.com/file/d/1E0thxIdbfJ1Od4oQDvWyWykuR9Ysl_g0/view
 - 완성본 Week15_member-crud-complete.zip: https://drive.google.com/file/d/1iW-vOFK-ZvY6Auktordfd2qDzX59D-w6/view
+- 예제 1 Week15_example1_jsp-board.zip: https://drive.google.com/file/d/1c9GEijVtKOCayUgJltU2Q1KhdXnEvhI7/view
 
 압축을 풀고 member-crud-start를 Eclipse에서 Existing Maven Projects로 가져온다.
 

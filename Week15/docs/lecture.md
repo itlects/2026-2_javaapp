@@ -73,34 +73,32 @@ SQL 문자열에 입력을 더하지 않고 ?에 바인딩한다. HTML 출력은
 
 ### 예제 1 — JSP/Servlet의 제목 검증 보완
 
-기존 doPost에서 DB 저장 전에 다음 검사를 넣는다. 파일명·속성명·forward 경로는 자신의 기존 프로젝트와 맞춘다. 이 코드는 기존 Servlet에 넣는 수정 예시이며 별도 실행 프로젝트가 아니다.
+내려받기: [Week15_example1_jsp-board.zip](https://drive.google.com/file/d/1c9GEijVtKOCayUgJltU2Q1KhdXnEvhI7/view) (이 저장소의 `example1-jsp-board/`와 같음). 12주차 공지 게시판 기반이며 `board-start`(서버 검증 없음)와 `board-complete`(완성본), `database`가 들어 있다. 실행 순서는 `example1-jsp-board/README.md`를 따른다.
+
+`board-start`의 `BoardServlet.doPost`에서 `// TODO(예제 1)` 자리에 다음 검사를 넣는다.
 
 ```java
-String rawTitle = request.getParameter("title");
-String title = rawTitle == null ? "" : rawTitle.strip();
-
-if (title.isEmpty() || title.length() > 100) {
-    request.setAttribute("error", "제목은 1~100자로 입력하세요.");
-    request.setAttribute("title", title);
-    request.getRequestDispatcher("/WEB-INF/views/form.jsp")
-            .forward(request, response);
-    return;
-}
-
-// 기존 DAO의 INSERT 또는 UPDATE 호출은 이 검사 다음에 둔다.
+        if (title.isEmpty() || title.length() > 100
+                || author.isEmpty() || author.length() > 30
+                || content.isEmpty() || content.length() > 5000) {
+            req.setAttribute("error", "제목 1~100자, 작성자 1~30자, 본문 1~5000자를 입력하세요.");
+            req.setAttribute("title", title);
+            req.setAttribute("author", author);
+            req.setAttribute("content", content);
+            resp.setStatus(400);
+            form(req, resp);   // /WEB-INF/views/form.jsp로 forward
+            return;            // 아래 dao.insert가 실행되지 않게 한다
+        }
 ```
 
-form.jsp는 Jakarta JSTL 의존성이 있는 기존 프로젝트를 기준으로 한다.
+`/WEB-INF/views/form.jsp`에는 `<h1>` 아래 `<p role="alert"><c:out value="${error}"/></p>`를 넣고, 제목·작성자·본문 입력칸에 `value="<c:out value='${title}'/>"` 등으로 입력값을 다시 넣는다.
 
-```jsp
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<p><c:out value="${requestScope.error}" /></p>
-<input name="title" maxlength="100" required
-       value="<c:out value='${requestScope.title}' />">
-```
-
-공백만 입력하면 오류를 보여주며 DB 행 수가 늘지 않아야 한다. 기존 인코딩 Filter가 doPost보다 먼저 UTF-8을 설정하는지도 확인한다.
+| 입력 | 보완 전(board-start) | 보완 후 |
+| --- | --- | --- |
+| 제목 공백 | 빈 제목 글 저장 | 400, 오류 문장, DB 행 수 그대로 |
+| 제목 101자(maxlength 제거) | 500(DB 오류) | 400, 오류 문장 |
+| 제목 100자 | 저장 | 저장 |
+| 오류 후 화면 | 입력값 사라짐 | 작성자·본문 유지 |
 
 ### 예제 2 — Spring 수정 처리와 PRG
 
