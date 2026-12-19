@@ -1,3 +1,36 @@
+# 워크북 — 14주차 회원 주소록 보완·완성 (Week15)
+
+## 출발점과 완성본
+
+<callout icon="📦" color="blue_bg">
+15주차는 새 프로젝트를 만들지 않습니다. **14주차에 만든 회원 주소록(member-crud)을 그대로 이어받아** 부족한 기능을 보완하고 완성합니다.
+</callout>
+
+| 폴더 (GitHub Week15) | 내용 | 용도 |
+| --- | --- | --- |
+| member-crud-start | 14주차 member-crud 그대로 (버전 1.0.0) | **출발점** — 이 프로젝트를 가져와 아래 단계대로 고칩니다 |
+| member-crud-complete | 15주차 보완 완성본 (버전 1.1.0) | 정답 확인용 — 막히면 같은 파일과 비교합니다 |
+| database | 01_setup.sql, 02_seed.sql(14주차와 동일), 03_more_seed.sql(5명 추가) | DB 준비 |
+| data | defects.csv, test-cases.csv, submission-checklist.md | 결함·검증 기록과 제출 점검 |
+
+내려받기: [저장소 전체 ZIP](https://github.com/itlects/2026-2_javaapp/archive/refs/heads/main.zip) → 압축을 풀고 `2026-2_javaapp-main/Week15` 폴더를 사용합니다. 폴더 구성은 [GitHub Week15](https://github.com/itlects/2026-2_javaapp/tree/main/Week15)에서 바로 볼 수 있습니다.
+
+## 보완 전후 화면
+
+### 보완 전 — 14주차 그대로
+
+![보완 전 회원 목록](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week15/assets/w15_before_list.png)
+
+검색 입력란이 없고, 회원 7명이 한 화면에 모두 나옵니다. 총 인원과 가입일도 보이지 않습니다.
+
+### 보완 후 — 15주차 완성본
+
+![보완 후 회원 목록](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week15/assets/w15_after_list.png)
+
+이름·이메일 검색, 총 인원과 페이지, 가입일, 5명씩 나누어 보기와 다음 링크가 생겼습니다. 아래는 "자바"로 검색한 결과입니다.
+
+![검색 결과](https://raw.githubusercontent.com/itlects/2026-2_javaapp/main/Week15/assets/w15_after_search.png)
+
 ## 개발환경 및 실행 기준
 
 | 항목 | 수업 기준 |
@@ -5,592 +38,675 @@
 | 운영체제 | Windows 10, UTF-8 파일 인코딩 |
 | Java | JDK 21, Eclipse Installed JREs와 프로젝트 Compiler 모두 21 |
 | IDE | Eclipse IDE for Enterprise Java and Web Developers 2025-09 |
-| DB | MySQL Community Server 8.0.46, localhost:3306 |
+| DB | MySQL Community Server 8.0.46, localhost:3306, 데이터베이스 javaapp14 (14주차와 같음) |
 | DB 도구 | MySQL Workbench 8.0 |
-| Spring 워크북 | Spring Boot 3.5.7, Spring MVC, Thymeleaf, JDBC, Validation |
-| JDBC 드라이버 | Connector/J 8.0.33, Maven에서 내려받음; 서버 버전과 번호가 같을 필요 없음 |
-| 실행 서버 | Spring: 내장 Tomcat, 127.0.0.1:8080 / 기존 JSP: Tomcat 10.1, Jakarta Servlet 6 |
-| 빌드 | Eclipse 내장 Maven 또는 Maven 3.9.x, 최초 의존성 다운로드에 인터넷 필요 |
+| 프로젝트 | Spring Boot 3.5.7, Spring MVC, Thymeleaf, JDBC, Validation (+ 15주차에 Security 추가) |
+| 실행 | Java Application으로 실행, 내장 Tomcat 127.0.0.1:8080 |
+| 빌드 | Eclipse 내장 Maven 또는 Maven 3.9.x, Security 의존성을 처음 받을 때 인터넷 필요 |
 
-Spring 워크북은 Java Application으로 실행하며 Eclipse Servers에 추가하지 않는다. 기존 JSP 프로젝트는 Tomcat 10.1에서 실행한다. 두 서버가 8080을 동시에 사용하면 하나를 중지하거나 Spring의 server.port를 8081로 바꾼다. 본 예제는 개인 PC 수업용이며 로그인·사용자별 권한 분리는 구현하지 않는다. 기존 프로젝트에 인증이 있다면 그대로 유지한다.
+14주차 DB(javaapp14)와 계정을 그대로 사용합니다. 기존 Tomcat이 8080을 쓰고 있으면 먼저 중지합니다.
 
-## 완성할 웹과 결과 예상
+## 보완 전후 비교
 
-학습 과제 관리 웹에서 과제명과 진행 상태를 등록하고 수정·삭제·검색한다. 목록은 5개씩 보여주며, 입력 오류가 있으면 값을 유지한 채 안내한다. 저장 후 목록으로 이동하고 재실행 뒤에도 MySQL 데이터가 남아 있어야 한다.
+| 기능 | 보완 전 (14주차 그대로) | 보완 후 (15주차 완성) | 결함 |
+| --- | --- | --- | --- |
+| 검색 | 검색 입력란이 없음 | 이름·이메일 검색, 결과가 없으면 "검색 결과가 없습니다." | D01 |
+| 목록·페이징 | 모든 회원이 한 화면에 표시, 총 인원 없음 | 5명씩 표시, "총 N명 · 현재 / 전체 페이지", 이전·다음 이동 시 검색어(q) 유지 | D02 |
+| CSRF 보호 | 토큰 없이 보낸 POST도 저장·삭제됨 | Spring Security 적용, 폼에 토큰 자동 포함, 토큰 없는 POST는 403 | D03 |
+| 화면 | 등록·수정 모두 제목이 "회원 입력", 가입일 없음 | "회원 등록"/"회원 수정" 구분, 목록에 가입일 표시 | D04 |
+| 이미 완성된 부분 | 입력 검증, 중복 이메일 안내, 없는 번호 404, POST 삭제·확인창, PRG, th:text 출력 | 그대로 유지하고 회귀 테스트로 확인 | — |
 
-| 화면 | 완성 시 보이는 내용 |
-| --- | --- |
-| 목록 /tasks | 총 건수, 과제명 검색, 과제명·상태·수정·삭제, 이전·다음 |
-| 등록 /tasks/new | 과제명 입력, TODO/DOING/DONE 선택, 저장·취소 |
-| 수정 /tasks/{id}/edit | 기존 값, 저장 시 해당 번호만 변경 |
-| 오류 | 공백 제목 오류, 없는 번호 404, DB 오류 503 안내 |
+## 1단계 — 출발 프로젝트 가져오기와 DB 준비
 
-예제 데이터 6건을 넣으면 첫 페이지 5건·다음 페이지 1건이다. 'Spring'을 검색하면 'Spring 검색 기능 완성' 1건이다. 아래 코드 전체를 순서대로 만들면 독립 실행된다. 본 예제의 View는 Thymeleaf이고 JSP 파일을 섞지 않는다. 자기 JSP 프로젝트를 보완할 때는 본 강의의 JSP 예제와 마지막 점검표를 사용한다.
-
-## 1단계 — JDK와 프로젝트 준비
-
-1. Eclipse Window → Preferences → Java → Installed JREs에서 JDK 21을 추가하고 기본값으로 선택한다.
-2. Maven → Existing Maven Projects로 ZIP의 Week15/taskboard를 가져온다. 직접 따라 만드는 경우 File → New → Maven Project → Create a simple project를 선택하고 groupId=edu.week15, artifactId=taskboard로 만든다.
-3. 아래 pom.xml을 저장한 뒤 우클릭 → Maven → Update Project를 실행한다. Java Compiler가 21인지 확인한다.
-4. src/main/java 아래 패키지 edu.week15, src/main/resources 아래 templates·static 폴더를 만든다. 모든 파일은 UTF-8로 저장한다.
-
-## 2단계 — MySQL 생성 및 예제 데이터
-
-Workbench에서 localhost root 연결을 연다. sql/01_schema.sql을 먼저 실행하고, 02_seed.sql은 최초 한 번만 실행한다. 기존 계정이 있다면 비밀번호가 자동 변경되지 않으므로 실행 환경변수는 그 계정의 실제 비밀번호와 맞춘다. 기존 다른 주차 DB는 건드리지 않는다.
-
-### sql/01_schema.sql
+1. 저장소 ZIP을 풀고 `Week15/member-crud-start` 폴더를 작업 폴더(예: `C:\javaapp\week15`)로 복사합니다.
+2. Eclipse에서 File → Import → Maven → Existing Maven Projects → 복사한 `member-crud-start`를 선택합니다. 14주차 member-crud가 이미 Workspace에 있으면 이름이 같으므로 14주차 프로젝트를 먼저 닫거나 다른 Workspace를 사용합니다.
+3. 프로젝트 우클릭 → Maven → Update Project, Java Compiler가 21인지 확인합니다.
+4. Workbench에서 14주차 DB가 없다면 `database/01_setup.sql`, `02_seed.sql`을 실행합니다. 이미 있다면 건너뜁니다.
+5. 페이징 확인용으로 `database/03_more_seed.sql`을 실행합니다. 여러 번 실행해도 같은 이메일은 다시 들어가지 않습니다.
 
 ```sql
--- Workbench에서 root로 실행. 기존 DB와 자료는 삭제하지 않는다.
-CREATE DATABASE IF NOT EXISTS javaapp15
-    CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
-USE javaapp15;
-CREATE TABLE IF NOT EXISTS tasks (
-    id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    title VARCHAR(100) NOT NULL,
-    status VARCHAR(10) NOT NULL DEFAULT 'TODO',
-    CONSTRAINT ck_tasks_status CHECK (status IN ('TODO', 'DOING', 'DONE'))
-);
--- 아래 비밀번호 예시는 수업용이며 실제 개인 비밀번호로 바꾼다.
-CREATE USER IF NOT EXISTS 'javaapp15'@'localhost' IDENTIFIED BY 'ChangeMe15!';
-GRANT SELECT, INSERT, UPDATE, DELETE ON javaapp15.* TO 'javaapp15'@'localhost';
--- 계정이 이미 있다면 CREATE USER IF NOT EXISTS는 비밀번호를 바꾸지 않는다.
-
+-- 15주차 추가 예제 데이터: 검색·페이징 확인용 5명 (여러 번 실행해도 중복 없음)
+USE javaapp14;
+INSERT INTO members(name, email, phone)
+SELECT '이스프링', 'spring@example.com', '010-5555-6666'
+WHERE NOT EXISTS (SELECT 1 FROM members WHERE email='spring@example.com');
+INSERT INTO members(name, email, phone)
+SELECT '박마이', 'mysql@example.com', '010-7777-8888'
+WHERE NOT EXISTS (SELECT 1 FROM members WHERE email='mysql@example.com');
+INSERT INTO members(name, email, phone)
+SELECT '최타임', 'thyme@example.com', '010-1212-3434'
+WHERE NOT EXISTS (SELECT 1 FROM members WHERE email='thyme@example.com');
+INSERT INTO members(name, email, phone)
+SELECT '정자바', 'java2@example.com', '010-5656-7878'
+WHERE NOT EXISTS (SELECT 1 FROM members WHERE email='java2@example.com');
+INSERT INTO members(name, email, phone)
+SELECT '한검색', 'search@example.com', '010-9090-1010'
+WHERE NOT EXISTS (SELECT 1 FROM members WHERE email='search@example.com');
+SELECT COUNT(*) AS total FROM members;
 ```
 
-### sql/02_seed.sql
+마지막 SELECT에서 total이 7 이상이면 준비가 끝난 것입니다.
 
-```sql
-USE javaapp15;
--- 최초 1회만 실행한다. 다시 실행하면 예제 행이 추가된다.
-INSERT INTO tasks(title, status) VALUES
-('JSP 한글 출력 확인', 'DONE'),
-('회원 등록 검증 보완', 'DOING'),
-('Spring 검색 기능 완성', 'TODO'),
-('삭제 확인창 추가', 'TODO'),
-('새 PC 실행 설명서 작성', 'DOING'),
-('프로젝트 최종 시연', 'TODO');
+## 2단계 — 보완 전 상태 실행과 결함 기록
 
-```
+1. Run → Run Configurations → Java Application → MemberApplication → Environment에서 `DB_PASSWORD`(14주차 계정 암호)를 추가합니다. 사용자명이 javaapp14가 아니면 `DB_USER`도 추가합니다.
+2. MemberApplication을 실행하고 http://localhost:8080/members 를 엽니다.
+3. 아래를 직접 확인하고 `data/defects.csv`의 "실제결과(보완 전)" 칸을 자기 화면 기준으로 고칩니다.
 
-확인 SQL을 실행해 6행이 보이는지 확인한다.
+| 번호 | 확인 방법 | 보완 전에 보이는 것 | 우선순위 |
+| --- | --- | --- | --- |
+| D01 | 이름 일부로 회원을 찾아 본다 | 검색 입력란이 없다 | P2 |
+| D02 | 회원 7명 이상에서 목록을 연다 | 한 화면에 모두 나오고 총 인원이 없다 | P2 |
+| D03 | 폼의 페이지 소스(Ctrl+U)에서 `_csrf`를 찾는다 | 토큰이 없다 → 다른 사이트에서 보낸 POST도 처리된다 | P1 |
+| D04 | 회원 수정 화면을 연다 | 제목이 "회원 입력"이고 목록에 가입일이 없다 | P3 |
 
-```sql
-SELECT id, title, status FROM javaapp15.tasks ORDER BY id DESC;
-```
+우선순위대로 D03(P1)을 먼저 고쳐도 되지만, 이 워크북은 화면 변화가 잘 보이도록 검색·페이징(D01·D02) → 화면(D04) → CSRF(D03) 순서로 진행합니다. 각 단계가 끝날 때마다 실행해서 확인하세요.
 
-## 3단계 — 빌드와 실행 설정 파일 작성
+## 3단계 — 검색·페이징: Model과 DAO
 
-아래 경로는 taskboard 폴더 기준이다. pom.xml은 의존성과 Java 버전을 고정하고 application.properties는 연결을 지정한다. H2는 자동 검증 전용이며 실제 수업 실행은 MySQL을 쓴다.
+가입일을 함께 읽도록 `Member`에 `createdAt`을 추가하고, 한 페이지 결과를 담는 `MemberPage`를 새로 만듭니다. DAO의 `findAll()`은 검색어와 페이지를 받는 `search()`·`count()`로 바꿉니다.
 
-### pom.xml
-
-```xml
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
-    <modelVersion>4.0.0</modelVersion>
-    <parent>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.7</version>
-        <relativePath/>
-    </parent>
-    <groupId>edu.week15</groupId>
-    <artifactId>taskboard</artifactId>
-    <version>1.0.0</version>
-    <properties><java.version>21</java.version></properties>
-    <dependencies>
-        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
-        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-thymeleaf</artifactId></dependency>
-        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-jdbc</artifactId></dependency>
-        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-validation</artifactId></dependency>
-        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-security</artifactId></dependency>
-        <dependency><groupId>com.mysql</groupId><artifactId>mysql-connector-j</artifactId><version>8.0.33</version><scope>runtime</scope></dependency>
-        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
-        <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId><scope>test</scope></dependency>
-        <dependency><groupId>com.h2database</groupId><artifactId>h2</artifactId><scope>test</scope></dependency>
-    </dependencies>
-    <build><plugins><plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin></plugins></build>
-</project>
-
-```
-
-### src/main/resources/application.properties
-
-```properties
-spring.application.name=week15-taskboard
-server.address=127.0.0.1
-server.port=8080
-spring.datasource.url=jdbc:mysql://localhost:3306/javaapp15?connectionTimeZone=Asia/Seoul&characterEncoding=UTF-8
-spring.datasource.username=${DB_USER:javaapp15}
-spring.datasource.password=${DB_PASSWORD}
-spring.sql.init.mode=never
-server.error.include-message=never
-server.error.include-stacktrace=never
-spring.thymeleaf.cache=false
-
-```
-
-## 4단계 — Java 코드 작성
-
-Application을 시작점으로 사용한다. TaskForm은 검증, Repository는 SQL, Controller는 요청과 화면 연결, Advice는 DB 장애 안내를 담당한다. WebSecurity는 수업용 전체 접근과 CSRF 보호를 설정한다. 아래 파일을 모두 작성한 뒤 실행한다.
-
-### src/main/java/edu/week15/Application.java
+### src/main/java/edu/javaapp/member/Member.java (수정)
 
 ```java
-package edu.week15;
+package edu.javaapp.member;
 
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+import java.time.LocalDateTime;
 
-@SpringBootApplication
-public class Application {
-    public static void main(String[] args) {
-        SpringApplication.run(Application.class, args);
+public record Member(Long id, String name, String email, String phone, LocalDateTime createdAt) {
+}
+```
+
+### src/main/java/edu/javaapp/member/MemberPage.java (새 파일)
+
+```java
+package edu.javaapp.member;
+
+import java.util.List;
+
+// 한 페이지에 보여 줄 회원 목록과 페이지 계산 결과를 함께 담는다.
+public record MemberPage(List<Member> members, String keyword, int page, int size, long total) {
+    public int totalPages() {
+        return (int) Math.max(1, (total + size - 1) / size);
+    }
+    public boolean hasPrevious() {
+        return page > 0;
+    }
+    public boolean hasNext() {
+        return (long) (page + 1) * size < total;
     }
 }
-
 ```
 
-### src/main/java/edu/week15/DatabaseErrorAdvice.java
+### src/main/java/edu/javaapp/member/MemberDao.java (수정)
 
 ```java
-package edu.week15;
+package edu.javaapp.member;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataAccessException;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class MemberDao {
+    private final JdbcTemplate jdbc;
+    private final RowMapper<Member> mapper = (rs, rowNum) -> new Member(
+            rs.getLong("id"), rs.getString("name"),
+            rs.getString("email"), rs.getString("phone"),
+            rs.getTimestamp("created_at").toLocalDateTime());
+
+    public MemberDao(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    // 이름 또는 이메일에 검색어가 들어 있는 회원을 한 페이지만 조회한다.
+    // LOCATE는 %, _를 일반 문자로 다루며, 검색어가 빈 문자열이면 전체가 조회된다.
+    public List<Member> search(String keyword, int offset, int size) {
+        return jdbc.query("""
+                SELECT id, name, email, phone, created_at FROM members
+                WHERE LOCATE(?, name) > 0 OR LOCATE(?, email) > 0
+                ORDER BY id DESC LIMIT ? OFFSET ?
+                """, mapper, keyword, keyword, size, offset);
+    }
+
+    public long count(String keyword) {
+        return jdbc.queryForObject(
+                "SELECT COUNT(*) FROM members WHERE LOCATE(?, name) > 0 OR LOCATE(?, email) > 0",
+                Long.class, keyword, keyword);
+    }
+
+    public Optional<Member> findById(long id) {
+        return jdbc.query("SELECT id, name, email, phone, created_at FROM members WHERE id = ?",
+                mapper, id).stream().findFirst();
+    }
+
+    public int insert(MemberForm form) {
+        return jdbc.update("INSERT INTO members(name, email, phone) VALUES (?, ?, ?)",
+                form.getName(), form.getEmail(), form.getPhone());
+    }
+
+    public int update(long id, MemberForm form) {
+        return jdbc.update("UPDATE members SET name = ?, email = ?, phone = ? WHERE id = ?",
+                form.getName(), form.getEmail(), form.getPhone(), id);
+    }
+
+    public int delete(long id) {
+        return jdbc.update("DELETE FROM members WHERE id = ?", id);
+    }
+}
+```
+
+- `LIMIT ? OFFSET ?` — 한 페이지 5명, 2페이지(page=1)는 OFFSET 5부터 읽습니다.
+- `LOCATE(?, name) > 0` — 검색어를 `?`에 바인딩하므로 `%`, `_`, `' OR 1=1 --`도 일반 문자로 검색됩니다. 검색어가 빈 문자열이면 전체가 나옵니다.
+- `ORDER BY id DESC`로 정렬을 고정해 페이지마다 순서가 섞이지 않게 합니다.
+
+## 4단계 — 검색·페이징: Service와 Controller
+
+Service의 `list()`를 `search(keyword, page)`로 바꾸고, Controller는 `q`·`page` 파라미터를 받습니다. 음수 페이지나 100자를 넘는 검색어는 400으로 거부합니다. 등록·수정 화면에는 `heading`을 넘겨 제목을 구분합니다(D04).
+
+### src/main/java/edu/javaapp/member/MemberService.java (수정)
+
+```java
+package edu.javaapp.member;
+
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ControllerAdvice;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
-@ControllerAdvice
-public class DatabaseErrorAdvice {
-    private static final Logger log = LoggerFactory.getLogger(DatabaseErrorAdvice.class);
+@Service
+@Transactional(readOnly = true)
+public class MemberService {
+    private final MemberDao dao;
 
-    @ExceptionHandler(DataAccessException.class)
-    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
-    public String databaseError(DataAccessException exception) {
-        log.error("Database operation failed", exception);
-        return "db-error";
+    public MemberService(MemberDao dao) {
+        this.dao = dao;
+    }
+
+    public static final int PAGE_SIZE = 5;
+
+    public MemberPage search(String keyword, int page) {
+        String q = keyword == null ? "" : keyword.strip();
+        long total = dao.count(q);
+        return new MemberPage(dao.search(q, page * PAGE_SIZE, PAGE_SIZE), q, page, PAGE_SIZE, total);
+    }
+
+    public Member get(long id) {
+        return dao.findById(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "회원을 찾을 수 없습니다."));
+    }
+
+    @Transactional
+    public void create(MemberForm form) {
+        normalize(form);
+        dao.insert(form);
+    }
+
+    @Transactional
+    public void update(long id, MemberForm form) {
+        get(id);
+        normalize(form);
+        dao.update(id, form);
+    }
+
+    @Transactional
+    public void delete(long id) {
+        if (dao.delete(id) == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "회원을 찾을 수 없습니다.");
+        }
+    }
+
+    private void normalize(MemberForm form) {
+        form.setName(form.getName().strip());
+        form.setEmail(form.getEmail().strip().toLowerCase(java.util.Locale.ROOT));
+        form.setPhone(form.getPhone().strip());
     }
 }
-
 ```
 
-### src/main/java/edu/week15/Task.java
+### src/main/java/edu/javaapp/member/MemberController.java (수정)
 
 ```java
-package edu.week15;
-
-public record Task(long id, String title, String status) { }
-
-```
-
-### src/main/java/edu/week15/TaskController.java
-
-```java
-package edu.week15;
+package edu.javaapp.member;
 
 import jakarta.validation.Valid;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
-public class TaskController {
-    private final TaskRepository repository;
+@RequestMapping("/members")
+public class MemberController {
+    private final MemberService service;
 
-    public TaskController(TaskRepository repository) {
-        this.repository = repository;
+    public MemberController(MemberService service) {
+        this.service = service;
     }
 
-    @GetMapping("/")
-    public String home() { return "redirect:/tasks"; }
-
-    @GetMapping("/tasks")
+    @GetMapping
     public String list(@RequestParam(defaultValue = "") String q,
             @RequestParam(defaultValue = "0") int page, Model model) {
+        // 음수 페이지나 지나치게 긴 검색어는 잘못된 요청(400)으로 처리한다.
         if (page < 0 || page > 100000 || q.length() > 100) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
-        model.addAttribute("tasks", repository.find(q, page));
-        model.addAttribute("count", repository.count(q));
-        model.addAttribute("q", q);
-        model.addAttribute("page", page);
-        return "list";
+        model.addAttribute("result", service.search(q, page));
+        return "members/list";
     }
 
-    @GetMapping("/tasks/new")
-    public String create(Model model) {
-        model.addAttribute("taskForm", new TaskForm());
-        model.addAttribute("id", null);
-        return "form";
+    @GetMapping("/new")
+    public String newForm(Model model) {
+        model.addAttribute("memberForm", new MemberForm());
+        model.addAttribute("action", "/members");
+        model.addAttribute("heading", "회원 등록");
+        return "members/form";
     }
 
-    @GetMapping("/tasks/{id}/edit")
-    public String edit(@PathVariable long id, Model model) {
-        Task task = repository.get(id);
-        TaskForm form = new TaskForm();
-        form.setTitle(task.title());
-        form.setStatus(task.status());
-        model.addAttribute("taskForm", form);
-        model.addAttribute("id", id);
-        return "form";
+    @PostMapping
+    public String create(@Valid @ModelAttribute MemberForm memberForm,
+            BindingResult result, Model model, RedirectAttributes redirect) {
+        if (!result.hasErrors()) {
+            try {
+                service.create(memberForm);
+            } catch (DuplicateKeyException ex) {
+                result.rejectValue("email", "duplicate", "이미 등록된 이메일입니다.");
+            }
+        }
+        if (result.hasErrors()) {
+            model.addAttribute("action", "/members");
+            model.addAttribute("heading", "회원 등록");
+            return "members/form";
+        }
+        redirect.addFlashAttribute("message", "회원이 등록되었습니다.");
+        return "redirect:/members";
     }
 
-    @PostMapping("/tasks")
-    public String insert(@Valid @ModelAttribute TaskForm taskForm,
-            BindingResult errors, Model model) {
-        return save(null, taskForm, errors, model);
+    @GetMapping("/{id}/edit")
+    public String editForm(@PathVariable long id, Model model) {
+        Member member = service.get(id);
+        MemberForm form = new MemberForm();
+        form.setName(member.name());
+        form.setEmail(member.email());
+        form.setPhone(member.phone());
+        model.addAttribute("memberForm", form);
+        model.addAttribute("action", "/members/" + id);
+        model.addAttribute("heading", "회원 수정");
+        return "members/form";
     }
 
-    @PostMapping("/tasks/{id}")
+    @PostMapping("/{id}")
     public String update(@PathVariable long id,
-            @Valid @ModelAttribute TaskForm taskForm,
-            BindingResult errors, Model model) {
-        repository.get(id);
-        return save(id, taskForm, errors, model);
-    }
-
-    private String save(Long id, TaskForm form,
-            BindingResult errors, Model model) {
-        if (errors.hasErrors()) {
-            model.addAttribute("id", id);
-            return "form";
+            @Valid @ModelAttribute MemberForm memberForm,
+            BindingResult result, Model model, RedirectAttributes redirect) {
+        service.get(id);
+        if (!result.hasErrors()) {
+            try {
+                service.update(id, memberForm);
+            } catch (DuplicateKeyException ex) {
+                result.rejectValue("email", "duplicate", "이미 등록된 이메일입니다.");
+            }
         }
-        repository.save(id, form);
-        return "redirect:/tasks";
+        if (result.hasErrors()) {
+            model.addAttribute("action", "/members/" + id);
+            model.addAttribute("heading", "회원 수정");
+            return "members/form";
+        }
+        redirect.addFlashAttribute("message", "회원이 수정되었습니다.");
+        return "redirect:/members";
     }
 
-    @PostMapping("/tasks/{id}/delete")
-    public String delete(@PathVariable long id) {
-        repository.delete(id);
-        return "redirect:/tasks";
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable long id, RedirectAttributes redirect) {
+        service.delete(id);
+        redirect.addFlashAttribute("message", "회원이 삭제되었습니다.");
+        return "redirect:/members";
     }
 }
-
 ```
 
-### src/main/java/edu/week15/TaskForm.java
+## 5단계 — 화면: 목록·폼·스타일
 
-```java
-package edu.week15;
+목록에는 검색 폼, 총 인원과 페이지, 가입일 열, 이전·다음 링크를 넣습니다. 링크를 `@{/members(q=...,page=...)}`로 만들면 검색어가 주소에 함께 실려 페이지를 옮겨도 유지됩니다.
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+### src/main/resources/templates/members/list.html (수정)
 
-public class TaskForm {
-    @NotBlank(message = "제목을 입력하세요.")
-    @Size(max = 100, message = "제목은 100자 이내입니다.")
-    private String title = "";
+```html
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>동원 회원관리</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main>
+    <h1>동원 회원관리</h1>
+    <p>Spring과 MySQL로 만드는 회원 주소록</p>
+    <p class="notice" th:if="${message}" th:text="${message}"></p>
+    <a class="button" th:href="@{/members/new}">회원 등록</a>
 
-    @NotBlank(message = "상태를 선택하세요.")
-    @Pattern(regexp = "TODO|DOING|DONE", message = "올바른 상태를 선택하세요.")
-    private String status = "TODO";
+    <form class="search" method="get" th:action="@{/members}">
+        <label for="q">이름·이메일 검색</label>
+        <input id="q" name="q" th:value="${result.keyword}" maxlength="100">
+        <button type="submit">검색</button>
+        <a th:href="@{/members}">전체 보기</a>
+    </form>
+    <p th:text="|총 ${result.total}명 · ${result.page + 1} / ${result.totalPages()} 페이지|">총 0명</p>
 
-    public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
-}
+    <table>
+        <thead><tr><th>번호</th><th>이름</th><th>이메일</th><th>전화번호</th><th>가입일</th><th>관리</th></tr></thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(result.members)}">
+            <td colspan="6" th:text="${result.keyword == '' ? '등록된 회원이 없습니다.' : '검색 결과가 없습니다.'}"></td>
+        </tr>
+        <tr th:each="member : ${result.members}">
+            <td th:text="${member.id}"></td>
+            <td th:text="${member.name}"></td>
+            <td th:text="${member.email}"></td>
+            <td th:text="${member.phone}"></td>
+            <td th:text="${#temporals.format(member.createdAt, 'yyyy-MM-dd')}"></td>
+            <td>
+                <a th:href="@{/members/{id}/edit(id=${member.id})}">수정</a>
+                <form class="inline" method="post"
+                      th:action="@{/members/{id}/delete(id=${member.id})}"
+                      onsubmit="return confirm('이 회원을 삭제할까요?');">
+                    <button type="submit">삭제</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
 
+    <nav class="pages">
+        <a th:if="${result.hasPrevious()}"
+           th:href="@{/members(q=${result.keyword},page=${result.page - 1})}">이전</a>
+        <a th:if="${result.hasNext()}"
+           th:href="@{/members(q=${result.keyword},page=${result.page + 1})}">다음</a>
+    </nav>
+</main>
+</body>
+</html>
 ```
 
-### src/main/java/edu/week15/TaskRepository.java
+### src/main/resources/templates/members/form.html (수정)
 
-```java
-package edu.week15;
-
-import java.util.List;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Repository;
-import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
-
-@Repository
-public class TaskRepository {
-    private final JdbcTemplate jdbc;
-
-    public TaskRepository(JdbcTemplate jdbc) {
-        this.jdbc = jdbc;
-    }
-
-    public List<Task> find(String keyword, int page) {
-        // LOCATE로 %, _도 일반 문자로 검색한다. 정렬은 고정한다.
-        return jdbc.query("""
-                SELECT id, title, status FROM tasks
-                WHERE LOCATE(?, title) > 0
-                ORDER BY id DESC LIMIT 5 OFFSET ?
-                """, (rs, row) -> new Task(rs.getLong("id"),
-                rs.getString("title"), rs.getString("status")),
-                keyword, page * 5);
-    }
-
-    public long count(String keyword) {
-        return jdbc.queryForObject(
-                "SELECT COUNT(*) FROM tasks WHERE LOCATE(?, title) > 0",
-                Long.class, keyword);
-    }
-
-    public Task get(long id) {
-        return jdbc.query("SELECT id, title, status FROM tasks WHERE id = ?",
-                (rs, row) -> new Task(rs.getLong("id"),
-                        rs.getString("title"), rs.getString("status")), id)
-                .stream().findFirst().orElseThrow(() ->
-                        new ResponseStatusException(HttpStatus.NOT_FOUND));
-    }
-
-    public void save(Long id, TaskForm form) {
-        if (id == null) {
-            jdbc.update("INSERT INTO tasks(title, status) VALUES (?, ?)",
-                    form.getTitle().strip(), form.getStatus());
-        } else {
-            // 같은 값으로 저장하더라도 존재하는 행은 정상 처리한다.
-            get(id);
-            jdbc.update("UPDATE tasks SET title = ?, status = ? WHERE id = ?",
-                    form.getTitle().strip(), form.getStatus(), id);
-        }
-    }
-
-    public void delete(long id) {
-        if (jdbc.update("DELETE FROM tasks WHERE id = ?", id) != 1) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
-    }
-}
-
+```html
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${heading}">회원 입력</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main>
+    <h1 th:text="${heading}">회원 입력</h1>
+    <form method="post" th:action="${action}" th:object="${memberForm}">
+        <label for="name">이름</label>
+        <input id="name" th:field="*{name}" maxlength="50" required>
+        <p class="error" th:errors="*{name}"></p>
+        <label for="email">이메일</label>
+        <input id="email" type="email" th:field="*{email}" maxlength="120" required>
+        <p class="error" th:errors="*{email}"></p>
+        <label for="phone">전화번호</label>
+        <input id="phone" th:field="*{phone}" maxlength="20" required placeholder="010-1234-5678">
+        <p class="error" th:errors="*{phone}"></p>
+        <button type="submit">저장</button>
+        <a th:href="@{/members}">목록으로</a>
+    </form>
+</main>
+</body>
+</html>
 ```
 
-### src/main/java/edu/week15/WebSecurity.java
+바뀐 곳은 `<title>`과 `<h1>` 두 줄뿐입니다. `th:text="${heading}"`으로 "회원 등록"/"회원 수정"이 표시됩니다.
+
+### src/main/resources/static/style.css (맨 아래에 추가)
+
+```css
+.search { margin-top: 24px; }
+.search input { display: inline-block; width: 50%; margin-right: 8px; }
+.search a { margin-left: 8px; }
+.pages { margin-top: 16px; }
+.pages a { margin-right: 16px; }
+```
+
+여기까지 저장하고 다시 실행하면 보완 후 화면과 같아야 합니다. "자바"로 검색한 뒤 다음 페이지로 가도 주소에 `q=`가 남는지 확인합니다.
+
+## 6단계 — CSRF 보호 추가
+
+`pom.xml`의 `<dependencies>` 안에 두 줄을 추가하고 Maven → Update Project를 실행합니다.
+
+```xml
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-security</artifactId></dependency>
+        <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId><scope>test</scope></dependency>
+```
+
+같은 패키지에 보안 설정 클래스를 만듭니다. 로그인은 두지 않고 모든 화면을 열어 두지만, CSRF 보호는 Spring Security 기본값으로 켜집니다.
+
+### src/main/java/edu/javaapp/member/WebSecurity.java (새 파일)
 
 ```java
-package edu.week15;
+package edu.javaapp.member;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 public class WebSecurity {
     @Bean
     SecurityFilterChain web(HttpSecurity http) throws Exception {
-        // 개인 PC 수업용. 인증 기능은 없으며 CSRF 보호는 유지한다.
+        // 수업용: 로그인은 두지 않고 모든 화면을 연다. CSRF 보호는 기본값으로 켜 둔다.
         return http.authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 .build();
     }
+
+    @Bean
+    InMemoryUserDetailsManager noUsers() {
+        // 사용자 계정이 없으므로 기본 계정과 임시 비밀번호를 만들지 않게 한다.
+        return new InMemoryUserDetailsManager();
+    }
 }
-
 ```
 
-## 5단계 — 화면과 스타일 작성
+- 템플릿은 고칠 필요가 없습니다. `th:action`으로 만든 POST 폼에는 `_csrf` 숨은 입력이 자동으로 들어갑니다. 페이지 소스(Ctrl+U)에서 확인하세요.
+- `InMemoryUserDetailsManager`를 비어 있는 상태로 등록해 두면 콘솔에 임시 비밀번호(Using generated security password)가 출력되지 않습니다.
+- 브라우저 탭을 오래 열어 둔 뒤 저장할 때 403이 나오면 목록을 새로 열고 다시 시도합니다. CSRF를 끄지 않습니다.
 
-th:field는 입력값을 연결하고 th:errors는 오류를 표시한다. th:text는 사용자 입력을 텍스트로 출력한다. th:action을 사용한 POST 폼의 토큰을 임의로 제거하지 않는다.
+`application.properties`는 첫 줄의 이름만 `spring.application.name=week15-member-crud`로 바꿉니다(선택). `pom.xml`의 `<version>`도 1.1.0으로 올립니다.
 
-### src/main/resources/templates/db-error.html
+## 7단계 — 자동 테스트 갱신과 실행
 
-```html
-<!DOCTYPE html>
-<html lang="ko"><head><meta charset="UTF-8"><title>연결 확인</title></head>
-<body><h1>데이터를 처리할 수 없습니다.</h1>
-<p>잠시 후 다시 시도하세요. 실습 중이라면 MySQL 서비스와 실행 설정을 확인하세요.</p>
-<a href="/tasks">다시 시도</a></body></html>
+CSRF가 켜지면 14주차 테스트의 POST는 모두 403이 됩니다. 테스트 POST에 `.with(csrf())`를 붙이고, 검색·페이징과 토큰 없는 POST 403을 확인하는 테스트를 추가합니다. 아래 파일로 교체한 뒤 프로젝트 우클릭 → Run As → Maven test를 실행합니다. 3개가 모두 통과해야 합니다.
 
+### src/test/java/edu/javaapp/member/MemberFlowTest.java (교체)
+
+```java
+package edu.javaapp.member;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static org.hamcrest.Matchers.*;
+
+@SpringBootTest(properties = {
+    "spring.datasource.url=jdbc:h2:mem:members;MODE=MySQL;DB_CLOSE_DELAY=-1",
+    "spring.datasource.username=sa", "spring.datasource.password=",
+    "spring.datasource.driver-class-name=org.h2.Driver",
+    "spring.sql.init.mode=always"
+})
+@AutoConfigureMockMvc
+@Transactional
+class MemberFlowTest {
+    @Autowired MockMvc mvc;
+    @Autowired JdbcTemplate jdbc;
+
+    private void add(String name, String email) {
+        jdbc.update("INSERT INTO members(name,email,phone) VALUES (?,?,?)", name, email, "010-1111-2222");
+    }
+
+    @Test
+    void crudAndRenderedTemplates() throws Exception {
+        mvc.perform(get("/members/new")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("회원 등록")))
+                .andExpect(content().string(containsString("name=\"_csrf\"")));
+        mvc.perform(post("/members").with(csrf()).param("name", "홍길동")
+                .param("email", "hong@example.com").param("phone", "010-1111-2222"))
+                .andExpect(redirectedUrl("/members"));
+        Long id = jdbc.queryForObject("SELECT id FROM members WHERE email=?", Long.class, "hong@example.com");
+        mvc.perform(get("/members")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("홍길동")))
+                .andExpect(content().string(containsString("총 1명")));
+        mvc.perform(get("/members/" + id + "/edit")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("회원 수정")));
+        mvc.perform(post("/members/" + id).with(csrf()).param("name", "수정이름")
+                .param("email", "hong@example.com").param("phone", "010-9999-8888"))
+                .andExpect(redirectedUrl("/members"));
+        assertEquals("수정이름", jdbc.queryForObject("SELECT name FROM members WHERE id=?", String.class, id));
+        mvc.perform(post("/members/" + id + "/delete").with(csrf())).andExpect(redirectedUrl("/members"));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM members", Integer.class));
+    }
+
+    @Test
+    void searchAndPagingKeepKeyword() throws Exception {
+        for (int i = 1; i <= 6; i++) add("자바" + i, "java" + i + "@example.com");
+        add("파이썬", "py@example.com");
+        mvc.perform(get("/members").param("q", "자바"))
+                .andExpect(content().string(containsString("총 6명 · 1 / 2 페이지")))
+                .andExpect(content().string(containsString("/members?q=%EC%9E%90%EB%B0%94&amp;page=1")))
+                .andExpect(content().string(not(containsString("파이썬"))));
+        mvc.perform(get("/members").param("q", "자바").param("page", "1"))
+                .andExpect(content().string(containsString("자바1")))
+                .andExpect(content().string(not(containsString("자바6"))));
+        mvc.perform(get("/members").param("q", "py@"))
+                .andExpect(content().string(containsString("파이썬")));
+        mvc.perform(get("/members").param("q", "없는사람"))
+                .andExpect(content().string(containsString("검색 결과가 없습니다.")));
+        mvc.perform(get("/members").param("q", "%")).andExpect(content().string(containsString("총 0명")));
+        mvc.perform(get("/members").param("page", "-1")).andExpect(status().isBadRequest());
+        mvc.perform(get("/members").param("page", "abc")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void invalidDuplicateMissingEscapingAndCsrf() throws Exception {
+        mvc.perform(post("/members").with(csrf()).param("name", " ").param("email", "bad").param("phone", "x"))
+                .andExpect(model().attributeHasFieldErrors("memberForm", "name", "email", "phone"));
+        add("<script>alert(1)</script>", "a@example.com");
+        mvc.perform(post("/members").with(csrf()).param("name", "중복")
+                .param("email", "a@example.com").param("phone", "010-1111-2222"))
+                .andExpect(model().attributeHasFieldErrors("memberForm", "email"));
+        mvc.perform(get("/members")).andExpect(content().string(containsString("&lt;script&gt;")));
+        mvc.perform(get("/members/999999/edit")).andExpect(status().isNotFound());
+        mvc.perform(get("/members/999999/delete")).andExpect(status().isMethodNotAllowed());
+        mvc.perform(post("/members").param("name", "토큰없음")
+                .param("email", "nocsrf@example.com").param("phone", "010-1111-2222"))
+                .andExpect(status().isForbidden());
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM members", Integer.class));
+    }
+}
 ```
 
-### src/main/resources/templates/form.html
+자동 테스트는 H2의 MySQL 호환 모드에서 돌아가므로 실제 MySQL 8.0.46 실행 확인을 대신하지 않습니다.
 
-```html
-<!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>과제 등록 및 수정</title>
-    <link rel="stylesheet" th:href="@{/style.css}">
-</head>
-<body><main>
-    <h1 th:text="${id == null ? '과제 등록' : '과제 수정'}"></h1>
-    <form method="post" th:object="${taskForm}"
-          th:action="${id == null} ? @{/tasks} : @{/tasks/{id}(id=${id})}">
-        <label>과제명
-            <input th:field="*{title}" maxlength="100" required>
-        </label>
-        <p class="error" th:errors="*{title}"></p>
-        <label>상태
-            <select th:field="*{status}">
-                <option value="TODO">TODO · 예정</option>
-                <option value="DOING">DOING · 진행</option>
-                <option value="DONE">DONE · 완료</option>
-            </select>
-        </label>
-        <p class="error" th:errors="*{status}"></p>
-        <button>저장</button>
-        <a th:href="@{/tasks}">취소</a>
-    </form>
-</main></body>
-</html>
+## 8단계 — 직접 실행 검증
 
-```
+`data/test-cases.csv`의 실제결과·판정을 채웁니다.
 
-### src/main/resources/templates/list.html
+| 번호 | 입력 또는 상황 | 예상 결과 |
+| --- | --- | --- |
+| T01 | 회원 7명에서 /members | 총 7명 · 1 / 2 페이지, 5행, "다음" 링크 |
+| T02 | 다음 클릭 | 2페이지에 2행, "이전" 링크 |
+| T03 | 검색어 "자바" | 자바가 들어간 회원만 표시 |
+| T04 | 검색 후 다음 페이지 | 주소에 q 유지 |
+| T05 | 검색어 "없는사람" | "검색 결과가 없습니다." |
+| T06 | 검색어 % | 일반 문자로 검색되어 0명 |
+| T07 | /members?page=-1 또는 page=abc | 400 |
+| T08 | 회원 등록 정상 | 목록에 1행 추가, 등록 메시지 |
+| T09 | 이름 공백 · 이메일 bad · 전화 x | 세 항목 오류, DB 유지 |
+| T10 | 이미 있는 이메일 등록 | 이메일 중복 오류 |
+| T11 | 회원 수정 화면 | 제목 "회원 수정", 기존 값 |
+| T12 | /members/999999/edit | 404 |
+| T13 | GET /members/1/delete | 405, 데이터 유지 |
+| T14 | CSRF 토큰 없는 POST | 403, 데이터 유지 |
+| T15 | 이름에 <script>alert(1)</script> | 실행 없이 글자로 표시 |
+| T16 | 저장 후 새로고침 | POST 반복 없음 |
+| T17 | 앱 재시작 | 데이터 유지 |
 
-```html
-<!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>학습 과제 관리</title>
-    <link rel="stylesheet" th:href="@{/style.css}">
-</head>
-<body><main>
-    <p>JAVA 응용 · Week15</p>
-    <h1>학습 과제 관리</h1>
-    <a class="button" th:href="@{/tasks/new}">새 과제 등록</a>
-    <form method="get" th:action="@{/tasks}">
-        <label>제목 검색 <input name="q" th:value="${q}" maxlength="100"></label>
-        <button>검색</button>
-        <a th:href="@{/tasks}">전체 보기</a>
-    </form>
-    <p th:text="|총 ${count}건 · ${page + 1}페이지|">총 0건</p>
-    <table>
-        <thead><tr><th>번호</th><th>과제명</th><th>상태</th><th>관리</th></tr></thead>
-        <tbody>
-            <tr th:each="task : ${tasks}">
-                <td th:text="${task.id}"></td>
-                <td th:text="${task.title}"></td>
-                <td th:text="${task.status}"></td>
-                <td>
-                    <a th:href="@{/tasks/{id}/edit(id=${task.id})}">수정</a>
-                    <form method="post" th:action="@{/tasks/{id}/delete(id=${task.id})}"
-                          onsubmit="return confirm('이 과제를 삭제할까요?')">
-                        <button>삭제</button>
-                    </form>
-                </td>
-            </tr>
-            <tr th:if="${#lists.isEmpty(tasks)}"><td colspan="4">검색 결과가 없습니다.</td></tr>
-        </tbody>
-    </table>
-    <nav>
-        <a th:if="${page > 0}" th:href="@{/tasks(q=${q},page=${page - 1})}">이전</a>
-        <a th:if="${(page + 1) * 5 < count}" th:href="@{/tasks(q=${q},page=${page + 1})}">다음</a>
-    </nav>
-</main></body>
-</html>
+T14는 브라우저 개발자 도구(F12)의 Elements에서 폼의 `_csrf` 숨은 입력을 지운 뒤 저장해 보면 확인할 수 있습니다.
 
-```
+## 9단계 — 실행 설명서와 제출
 
-### src/main/resources/static/style.css
+1. `data/defects.csv`에 고친 항목의 원인·수정파일·재검증 결과를 적고 상태를 완료로 바꿉니다.
+2. 보완 전·후 화면과 Workbench 조회 결과, Maven test 결과를 evidence 폴더에 넣습니다.
+3. 프로젝트 폴더에 README.md(실행 설명서)를 만듭니다. 아래는 완성본의 README입니다.
+4. 다른 폴더에 압축을 풀어 SQL → 환경변수 → 실행 → T01~T17 순서로 다시 확인합니다.
+5. 소스·SQL·README·data·evidence를 Week15_학번_성명.zip으로 묶습니다. target 폴더와 암호는 넣지 않습니다.
 
-```css
-body { font-family: "Malgun Gothic", sans-serif; background: #edf2f7; color: #18324a; margin: 0; padding: 32px 16px; }
-main { max-width: 900px; background: white; margin: auto; padding: 32px; border-radius: 16px; }
-table { width: 100%; border-collapse: collapse; margin: 24px 0; }
-th, td { border-bottom: 1px solid #ccd7e2; text-align: left; padding: 12px; }
-form { margin: 16px 0; } td form { display: inline; }
-label { display: block; margin: 16px 0; }
-input, select, button, .button { padding: 10px; border-radius: 5px; }
-button, .button { background: #195d9d; color: white; border: 0; }
-a { margin-right: 12px; } .error { color: #b32032; }
+### member-crud-complete/README.md
 
-```
+```markdown
+# 실행 설명서 — Week15 회원 주소록 (member-crud 1.1.0)
 
-## 6단계 — Eclipse에서 실행
-
-1. Application.java 우클릭 → Run As → Java Application. 첫 실행이 DB_PASSWORD 오류로 실패하면 다음 설정을 한다.
-2. Run → Run Configurations → Java Application → Application 선택 → Environment → New에서 DB_USER=javaapp15와 DB_PASSWORD=자신의 DB 암호를 추가한다. 따옴표는 넣지 않는다. JRE 탭은 JDK 21을 선택한다.
-3. Apply → Run. Console에서 Started Application 및 8080 기동을 확인한다.
-4. 브라우저에서 http://localhost:8080/tasks 를 연다. 첫 화면의 과제 5행과 '다음'을 확인한다.
-5. Eclipse 실행 중 Stop으로 중지하고 다시 실행한다. 이전 데이터가 유지되는지 확인한다.
-
-선택: Maven이 PATH에 설정되어 있다면 Windows PowerShell에서 다음 명령도 가능하다. 암호는 예시 대신 자신의 값을 입력한다.
-
-```powershell
-cd Week15\taskboard
-$env:DB_USER = "javaapp15"
-$env:DB_PASSWORD = "자신의 DB 암호"
-mvn clean test package
-java -jar target/taskboard-1.0.0.jar
-```
-
-## 7단계 — 정상 흐름 검증
-
-1. '새 과제 등록' → 제목 '최종 보고서 작성', 상태 TODO → 저장. 목록 맨 위에 1행 추가되어야 한다.
-2. 해당 행 수정 → 상태 DONE → 저장. 같은 id의 상태만 바뀌어야 한다.
-3. 제목 검색에 '최종' 입력 → 검색. 해당 과제 1건만 보인다.
-4. 전체 보기 → 다음 → 이전. 검색 중 페이지를 바꾸면 q 조건이 주소에 유지되어야 한다.
-5. 삭제 → 확인. 행이 사라지고 Workbench 조회에서도 없어야 한다.
-6. 저장 후 새로고침. 직전 등록 요청이 반복 전송되지 않아야 한다.
-
-## 8단계 — 실패 및 경계값 검증
-
-data/test-cases.csv의 실제결과·판정을 채운다. 브라우저 maxlength는 먼저 차단하므로 101자 서버 검증은 포함된 자동 테스트로도 확인한다. 브라우저 개발자 도구로 제약을 지워도 서버에서 거부해야 한다.
-
-| 입력 또는 상황 | 예상 결과 |
+| 항목 | 내용 |
 | --- | --- |
-| 제목 공백 3개 | 오류 안내, DB 행 수 유지 |
-| 제목 100자 / 101자 | 100자 저장 / 101자 거부 |
-| status=OTHER 변조 | 상태 검증 오류, DB 변경 없음 |
-| 제목 &lt;script&gt;alert(1)&lt;/script&gt; | 실행 없이 글자로 표시 |
-| 검색어 ' OR 1=1 -- | SQL 오류 없이 일반 문자열 검색 |
-| /tasks?page=-1 또는 page=abc | 400 |
-| /tasks/999999/edit, 실제로 없는 id | 404 |
-| GET /tasks/1/delete | 405, 데이터 유지 |
-| CSRF 토큰 없는 POST | 403, 데이터 유지 |
-| MySQL 중지 후 목록 새로고침 | 연결 대기 후 503 안내, 서버에는 로그 |
-| MySQL 재시작 후 다시 시도 | 정상 복구 및 데이터 유지 |
+| 프로젝트 | 14주차 member-crud를 15주차에 보완한 완성본 |
+| JDK / IDE | JDK 21 / Eclipse IDE for Enterprise Java and Web Developers 2025-09 |
+| DB | MySQL 8.0.46, localhost:3306, 데이터베이스 javaapp14 |
+| SQL 실행 순서 | ../database/01_setup.sql → 02_seed.sql → 03_more_seed.sql (이미 14주차에 실행했다면 03만) |
+| 환경변수 | DB_USER(기본값 javaapp14), DB_PASSWORD (값은 이 문서에 적지 않음) |
+| 실행 | Eclipse에서 MemberApplication → Run As → Java Application |
+| 접속 URL | http://localhost:8080/members |
+| 자동 테스트 | Run As → Maven test (H2 MySQL 호환 모드, 3개) |
 
-## 9단계 — 자동 검증과 자기 프로젝트 적용
+## 15주차에 보완한 기능
 
-Eclipse에서 프로젝트 우클릭 → Run As → Maven test를 실행한다. 테스트 코드는 src/test에 포함되어 있다. H2 MySQL 호환 모드로 CRUD·검증·CSRF·이스케이프·검색·페이지를 확인한다. 이 결과가 Windows/MySQL 8.0.46 실제 실행 검증을 대체하지는 않는다.
+| 결함 | 보완 내용 | 수정 파일 |
+| --- | --- | --- |
+| D01 검색 없음 | 이름·이메일 검색, 결과 없음 안내 | MemberDao, MemberService, MemberController, list.html |
+| D02 페이징 없음 | 5명씩 표시, 총 인원·페이지, 이동 시 검색어 유지 | MemberPage, MemberDao, list.html |
+| D03 CSRF 보호 없음 | Spring Security 추가, 토큰 없는 POST는 403 | pom.xml, WebSecurity |
+| D04 화면 제목·가입일 | 회원 등록/회원 수정 제목 구분, 가입일 표시 | Member, MemberController, form.html, list.html |
 
-기존 JSP 프로젝트는 동일한 검증표로 다음을 보완한다.
+## 남아 있는 제한사항
 
-1. 인코딩 Filter와 contextPath를 확인한다.
-2. Servlet의 입력 검사를 DAO 호출 전으로 이동한다.
-3. PreparedStatement로 ?를 바인딩한다.
-4. 수정 대상 조회 실패를 처리하고 삭제는 POST로 제한한다.
-5. JSP의 사용자 출력은 c:out으로 바꾼다.
-6. 성공 시 redirect, 실패 시 오류·입력값을 담아 forward한다.
-7. 세션 인증과 CSRF 검증이 기존에 있다면 제거하지 않는다.
-
-## 10단계 — 최종 완성과 제출
-
-1. data/defects.csv의 결함 3개 중 실제 수정한 항목을 완료 처리한다.
-2. 수정 전·후 화면, DB 확인 결과, 테스트 결과를 evidence 폴더에 넣는다.
-3. 아래 README 서식을 자기 프로젝트 기준으로 채운다.
-4. 다른 폴더에 소스를 다시 풀어 SQL → 환경변수 → 실행 → CRUD 순서로 재현한다.
-5. 소스·SQL·README·검증 기록을 ZIP으로 묶는다. target과 암호는 제외한다.
-
-```text
-프로젝트명 / 학번 / 성명:
-JDK / Eclipse / DB / 서버 버전:
-SQL 실행 순서:
-설정할 환경변수 이름(비밀번호 값 제외):
-실행 방법 및 접속 URL:
-수정한 미완성 기능과 원인:
-검증 입력 / 예상 결과 / 실제 결과:
-남아 있는 제한사항:
+- 로그인과 사용자별 권한은 없다(수업용 개인 PC 실행).
+- DB가 멈추면 기본 오류 화면이 보인다.
 ```
 
 ## 자주 만나는 오류
 
 | 증상 | 확인 및 해결 |
 | --- | --- |
-| DB_PASSWORD 미해결 또는 Access denied | Run Configurations 환경변수·사용자·실제 비밀번호 확인 |
-| Unknown database / tasks 없음 | Workbench에서 01_schema.sql을 먼저 실행 |
-| Communications link failure | MySQL 서비스 시작 및 3306 확인 |
-| Port 8080 in use | 기존 Tomcat 중지 또는 server.port=8081 |
-| Unsupported class file | Eclipse 실행 JRE와 Compiler를 21로 맞춤 |
-| 템플릿 없음 | src/main/resources/templates 경로와 파일명 확인 |
-| POST 403 | 목록/폼 GET을 다시 연 후 저장; CSRF를 끄지 않음 |
-| JSP의 javax.servlet 오류 | Tomcat 10.1에서는 jakarta.servlet 기준과 의존성을 일치시킴 |
+| Access denied / DB_PASSWORD 미해결 | Run Configurations의 DB_PASSWORD가 14주차 계정 암호와 같은지 확인 |
+| Unknown database javaapp14 | database/01_setup.sql, 02_seed.sql부터 실행 |
+| 저장·삭제 시 403 | 페이지를 새로 열고 다시 시도. 테스트라면 `.with(csrf())` 누락 확인 |
+| 콘솔에 generated security password | WebSecurity의 `noUsers()` 빈 등록 확인 |
+| 가입일 칸에서 오류 | Member에 createdAt 추가, DAO SELECT에 created_at 포함 여부 확인 |
+| 같은 이름의 프로젝트가 이미 있음 | 14주차 member-crud를 닫거나 다른 Workspace 사용 |
+| Port 8080 in use | 실행 중인 14주차 앱이나 Tomcat 중지 |
 
-보충 과제: 자신의 프로젝트에서 상태별 필터 또는 삭제 취소 기능 중 하나를 골라 설계하고 정상·실패 검증을 추가한다. 기본 완성 후에만 진행한다.
+보충 과제: DB가 멈췄을 때 오류 스택 대신 503 안내 화면을 보여 주는 `@ControllerAdvice`를 추가하고, MySQL 서비스를 중지·재시작하며 확인합니다.
+
+## 다운로드 및 검증 결과
+
+[저장소 전체 ZIP](https://github.com/itlects/2026-2_javaapp/archive/refs/heads/main.zip) · [GitHub Week15](https://github.com/itlects/2026-2_javaapp/tree/main/Week15)
+
+Java 21 · Maven 3.9.11에서 member-crud-start 테스트 2개, member-crud-complete 테스트 3개가 모두 통과했습니다(실패 0 · 오류 0). H2 MySQL 호환 모드 검증이며 실제 MySQL 8.0.46 결과는 8단계 표로 확인합니다.

@@ -1,8 +1,7 @@
-# 검증 기록 — 2026-11-09
+# 검증 기록 — 2026-12-20
 
-- 환경: Linux, OpenJDK 21.0.2, Maven 3.9.11, Spring Boot 3.5.7.
-- 자동 검증: TaskFlowTest 4개 테스트, 실패 0, 오류 0.
-- 검증 범위: 등록·수정·검색·삭제, 폼 렌더링과 CSRF 토큰, 공백/101자/잘못된 상태 거부, CSRF 누락 403, 스크립트 이스케이프, SQL 형태 검색어, 잘못된 page 400, 없는 대상 404, GET 삭제 405, 5행 페이지 이동.
-- DB 자동 검증: H2의 MySQL 호환 모드. MySQL 8.0.46 실서버 실행을 대체하지 않는다.
-- Windows 10 / Eclipse 2025-09 / MySQL 8.0.46의 실제 기동·DB 장애·재기동 후 유지 여부는 data/test-cases.csv에 수업 실환경 결과를 기록한다.
-- 테스트의 Mockito 확장 파일은 제한된 실행 환경에서 자동 에이전트 연결 의존성을 줄이기 위한 설정이다.
+- 환경: Linux, OpenJDK 21.0.13, Maven 3.9.11, Spring Boot 3.5.7.
+- member-crud-start: MemberFlowTest 2개, 실패 0, 오류 0 (14주차와 동일).
+- member-crud-complete: MemberFlowTest 3개, 실패 0, 오류 0.
+- 검증 범위(complete): 등록·수정·삭제와 등록/수정 제목, CSRF 토큰 렌더링, 토큰 없는 POST 403, 검색(이름·이메일), 5명 단위 페이지와 q 유지, 검색 결과 없음 안내, % 검색어, page=-1·abc 400, 빈 값·형식 오류, 중복 이메일, 스크립트 이스케이프, 없는 id 404, GET 삭제 405.
+- DB 자동 검증은 H2의 MySQL 호환 모드이며 MySQL 8.0.46 실서버 실행을 대체하지 않는다. Windows 10 / Eclipse 2025-09 / MySQL 8.0.46 결과는 data/test-cases.csv에 기록한다.

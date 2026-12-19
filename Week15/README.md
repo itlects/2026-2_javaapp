@@ -1,15 +1,16 @@
-# Week15 — 보강주간: JSP/Spring 프로젝트 완성
+# Week15 — 보강주간: 14주차 회원 주소록 보완·완성
 
-- docs/lecture.md: 요청한 여섯 목차, JSP/Spring 보완 예제, 객관식 10·단답형 5문항 및 해설.
-- docs/workbook.md: 학습 과제 관리 웹 전체 소스와 SQL을 단계별로 만드는 튜토리얼.
-- taskboard: Java 21 / Spring Boot 3.5.7 / MySQL 실습 프로젝트.
-- sql: 01_schema.sql → 02_seed.sql(최초 1회).
-- data: 결함 기록, 검증 시나리오, 제출 점검표.
+15주차는 14주차 Spring + MySQL 회원 주소록(member-crud)을 이어받아 미완성 기능을 보완하고 다른 PC에서 다시 실행되는 상태로 완성한다.
 
-Windows 10 / Eclipse Enterprise 2025-09 / Java 21 / MySQL 8.0.46 / Workbench 8.0.
+- member-crud-start/: 14주차 member-crud 그대로(출발점, 1.0.0)
+- member-crud-complete/: 15주차 보완 완성본(1.1.0) — 검색·페이징, CSRF 보호, 등록/수정 제목·가입일, 실행 설명서
+- database/: 01_setup.sql, 02_seed.sql(14주차와 동일), 03_more_seed.sql(페이징 확인용 5명 추가)
+- data/: defects.csv(D01~D04), test-cases.csv(T01~T17), submission-checklist.md
+- assets/: 보완 전·후 화면 캡처
+- docs/workbook.md: 단계별 보완 튜토리얼(노션 워크북과 같은 내용)
 
-실행: SQL 실행 → Eclipse Existing Maven Projects로 taskboard 가져오기 → JDK 21 → DB_USER 및 DB_PASSWORD 환경변수 설정 → Application.java 실행 → http://localhost:8080/tasks.
+내려받기: 저장소 ZIP https://github.com/itlects/2026-2_javaapp/archive/refs/heads/main.zip → 압축을 풀고 Week15/member-crud-start를 Eclipse에서 Existing Maven Projects로 가져온다.
 
-명령행: taskboard에서 mvn clean test package 후 java -jar target/taskboard-1.0.0.jar.
+실행: (14주차 DB가 없다면 01·02 실행) → 03_more_seed.sql → 환경변수 DB_PASSWORD 설정 → MemberApplication 실행 → http://localhost:8080/members.
 
-기존 JSP는 Tomcat 10.1의 Jakarta Servlet 프로젝트를 유지하고 공통 점검표를 적용한다. 워크북은 Thymeleaf이며 JSP를 혼합하지 않는다. 교육용 로컬 앱이며 인증·개인별 권한은 포함하지 않는다.
+테스트: start 2개, complete 3개 Maven test 통과(H2 MySQL 호환 모드). 실제 MySQL 결과는 data/test-cases.csv에 기록한다.
