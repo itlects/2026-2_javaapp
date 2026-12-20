@@ -42,7 +42,7 @@ CREATE USER 'javaapp16'@'localhost' IDENTIFIED BY '로컬에서_정한_비밀번
 GRANT SELECT, INSERT, UPDATE, DELETE ON week16_book_catalog.* TO 'javaapp16'@'localhost';
 ```
 
-DAO는 `DB_PASSWORD` 환경변수를 읽는다. Eclipse Servers의 Tomcat 서버를 더블클릭 → Open launch configuration → Environment → New에서 해당 이름과 같은 비밀번호를 추가한다. 서버를 완전히 중지한 뒤 재시작한다. 비밀번호는 소스에 쓰지 않는다.
+접속 정보는 `src/main/resources/db.properties`에 둔다. 파일의 `password=CHANGE_ME_LOCAL`을 위에서 정한 자신의 로컬 비밀번호로 바꾸고 저장한다(11·12·15주차와 같은 방식). 제출할 때는 다시 `CHANGE_ME_LOCAL`로 돌려 실제 비밀번호가 들어가지 않게 한다.
 
 ## 3단계 — 프로젝트 가져오기
 
@@ -58,10 +58,10 @@ DAO는 `DB_PASSWORD` 환경변수를 읽는다. Eclipse Servers의 Tomcat 서버
 
 ## 4단계 — 동작 확인
 
-1. 초기 두 항목이 보이는지 확인한다.
+1. 초기 12개 항목(전공 6, 교양 4, 기타 2)이 최신순으로 보이는지 확인한다.
 2. 새 도서명, 저자, 분류를 입력하고 등록한다. 새 항목이 목록 상단에 나타난다.
 3. 카드의 값을 변경하고 수정 저장한다. 화면과 DB의 값이 일치한다.
-4. 제목 일부를 검색한다. 전체 목록을 눌러 필터를 해제한다.
+4. 제목 일부를 검색한다. '자바'는 2건, '첫걸음'은 2건이 나와야 한다. 전체 목록을 눌러 필터를 해제한다.
 5. 삭제 후 목록에서 사라지는지 확인한다. 취소를 누르면 삭제되지 않는다.
 6. Workbench에서 `SELECT * FROM week16_book_catalog.items ORDER BY id DESC;`를 실행해 저장 결과를 확인한다.
 7. 서버 재시작 후 데이터가 유지되는지 확인한다.
@@ -69,7 +69,7 @@ DAO는 `DB_PASSWORD` 환경변수를 읽는다. Eclipse Servers의 Tomcat 서버
 
 ## 5단계 — 파일별 전체 소스
 
-아래 경로와 이름을 그대로 사용한다. 파일은 UTF-8로 저장한다. JSP는 표현만 담당하고 SQL은 DAO에 둔다. Servlet은 요청 검증과 화면 이동을 담당한다.
+아래 경로와 이름을 그대로 사용한다. 파일은 UTF-8로 저장한다. JSP는 표현만 담당하고 SQL은 DAO에 둔다. Servlet은 요청 검증과 화면 이동을 담당한다. DB 연결은 `DB`, SQL은 DAO(`ItemDao`), 데이터 전달은 DTO(`Item`)가 맡도록 파일을 나눈다.
 
 ### pom.xml
 
@@ -100,6 +100,107 @@ DAO는 `DB_PASSWORD` 환경변수를 읽는다. Eclipse Servers의 Tomcat 서버
 </project>
 ```
 
+### src/main/resources/db.properties
+
+DB 접속 정보 파일. Maven 프로젝트에서 `src/main/resources`의 파일은 실행 시 클래스패스(`WEB-INF/classes`)로 복사되므로 `DB.class.getResourceAsStream("/db.properties")`로 읽을 수 있다.
+
+```properties
+# LOCAL CLASSROOM ONLY: password를 자신의 로컬 비밀번호로 바꾼다. 실제 비밀번호를 제출하거나 커밋하지 않는다.
+url=jdbc:mysql://localhost:3306/week16_book_catalog?characterEncoding=UTF-8&connectionTimeZone=Asia/Seoul
+user=javaapp16
+password=CHANGE_ME_LOCAL
+```
+
+### src/main/java/edu/javaapp/DB.java
+
+DB 연결만 담당하는 클래스. `static` 블록에서 db.properties를 한 번 읽고, DAO는 `DB.open()`으로 연결을 얻는다.
+
+```java
+package edu.javaapp;
+
+import java.io.InputStream;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Properties;
+
+// DB 연결만 담당한다. 접속 정보(url, user, password)는 db.properties에서 읽는다.
+public final class DB {
+    private static final Properties CONFIG = new Properties();
+
+    static {
+        // 클래스가 처음 쓰일 때 한 번만 실행된다.
+        try (InputStream in = DB.class.getResourceAsStream("/db.properties")) {
+            if (in == null) {
+                throw new IllegalStateException("db.properties가 없습니다.");
+            }
+            CONFIG.load(in);
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (Exception e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    private DB() { }   // 객체를 만들지 않고 DB.open()으로만 사용한다.
+
+    public static Connection open() throws SQLException {
+        return DriverManager.getConnection(
+            CONFIG.getProperty("url"),
+            CONFIG.getProperty("user"),
+            CONFIG.getProperty("password")
+        );
+    }
+}
+```
+
+### src/main/java/edu/javaapp/Item.java (DTO)
+
+DAO가 조회한 한 행을 Servlet → JSP로 전달하는 DTO(Data Transfer Object)다. 값은 생성자에서 한 번만 정하고 getter로만 읽는다.
+
+```java
+package edu.javaapp;
+
+// DTO: DB의 items 테이블 한 행을 DAO → Servlet → JSP로 전달한다.
+// JSP의 ${item.title}은 getTitle()을 호출하므로 getter가 있는 클래스로 만든다.
+public class Item {
+    private final long id;
+    private final String title;
+    private final String owner;
+    private final String status;
+
+    public Item(long id, String title, String owner, String status) {
+        this.id = id;
+        this.title = title;
+        this.owner = owner;
+        this.status = status;
+    }
+
+    public long getId() { return id; }
+    public String getTitle() { return title; }
+    public String getOwner() { return owner; }
+    public String getStatus() { return status; }
+}
+```
+
+#### 참고 — record로 만들면? (EL 문법 차이)
+
+Java 21이므로 같은 DTO를 record 한 줄로 만들 수도 있다.
+
+```java
+public record Item(long id, String title, String owner, String status) {}
+```
+
+하지만 이 프로젝트는 class를 사용한다. JSP의 EL은 `${item.title}`을 만나면 `getTitle()` 메서드를 찾는다(JavaBeans 규칙). record가 자동으로 만드는 접근자는 `getTitle()`이 아니라 `title()`이므로, Tomcat 10.1(EL 5.0)에서는 `${item.title}`이 `PropertyNotFoundException`(500 오류)을 낸다.
+
+| DTO 형태 | 자동으로 생기는 메서드 | JSP(Tomcat 10.1)에서 읽는 법 |
+| --- | --- | --- |
+| class + getter | `getTitle()` (직접 작성) | `${item.title}` |
+| record | `title()` | `${item.title()}` (괄호 필수) |
+
+- record를 쓰려면 JSP의 모든 `${item.xxx}`를 `${item.xxx()}`로 바꿔야 한다.
+- record를 그대로 `${item.title}`로 읽는 기능은 EL 6.0(Tomcat 11)부터 지원된다.
+- Spring Boot + Thymeleaf는 record의 `title()`도 `${book.title}`로 읽으므로 Spring Boot 복습 워크북에서는 record를 사용한다.
+
 ### src/main/java/edu/javaapp/ItemDao.java
 
 ```java
@@ -108,42 +209,13 @@ package edu.javaapp;
 import java.sql.*;
 import java.util.*;
 
+// DAO: items 테이블의 SQL만 담당한다. 연결은 DB.open()으로 얻는다.
 public class ItemDao {
-    public static class Item {
-        private final long id;
-        private final String title, owner, status;
-        public Item(long id, String title, String owner, String status) {
-            this.id = id;
-            this.title = title;
-            this.owner = owner;
-            this.status = status;
-        }
-        public long getId() { return id; }
-        public String getTitle() { return title; }
-        public String getOwner() { return owner; }
-        public String getStatus() { return status; }
-    }
-
-    private Connection open() throws SQLException {
-        try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new SQLException("JDBC driver missing", e);
-        }
-        String password = System.getenv("DB_PASSWORD");
-        if (password == null || password.isBlank()) {
-            throw new SQLException("DB_PASSWORD is required");
-        }
-        return DriverManager.getConnection(
-            "jdbc:mysql://localhost:3306/week16_book_catalog?characterEncoding=UTF-8&connectionTimeZone=Asia/Seoul",
-            "javaapp16", password);
-    }
-
     public List<Item> list(String query) throws SQLException {
         List<Item> result = new ArrayList<>();
         String sql = "SELECT id,title,owner,status FROM items "
                    + "WHERE LOCATE(?,title)>0 ORDER BY id DESC";
-        try (Connection c = open(); PreparedStatement p = c.prepareStatement(sql)) {
+        try (Connection c = DB.open(); PreparedStatement p = c.prepareStatement(sql)) {
             p.setString(1, query);
             try (ResultSet rs = p.executeQuery()) {
                 while (rs.next()) {
@@ -159,7 +231,7 @@ public class ItemDao {
         String sql = id == 0
             ? "INSERT INTO items(title,owner,status) VALUES(?,?,?)"
             : "UPDATE items SET title=?,owner=?,status=? WHERE id=?";
-        try (Connection c = open(); PreparedStatement p = c.prepareStatement(sql)) {
+        try (Connection c = DB.open(); PreparedStatement p = c.prepareStatement(sql)) {
             p.setString(1, title);
             p.setString(2, owner);
             p.setString(3, status);
@@ -169,7 +241,7 @@ public class ItemDao {
     }
 
     public int delete(long id) throws SQLException {
-        try (Connection c = open();
+        try (Connection c = DB.open();
              PreparedStatement p = c.prepareStatement("DELETE FROM items WHERE id=?")) {
             p.setLong(1, id);
             return p.executeUpdate();
@@ -361,9 +433,24 @@ CREATE TABLE IF NOT EXISTS items (
 
 ```sql
 USE week16_book_catalog;
+-- 기본 데이터 2건
 INSERT INTO items(title,owner,status) VALUES
 ('JSP 첫걸음','김하나','전공'),
 ('데이터 이야기','이두나','교양');
+
+-- 추가 데이터 10건 (검색 확인용: '자바' 2건, '첫걸음' 2건, '입문' 1건)
+-- 이전에 위 2건을 이미 입력했다면 아래 INSERT만 실행한다.
+INSERT INTO items(title,owner,status) VALUES
+('자바 프로그래밍 기초','박세나','전공'),
+('자바 웹 프로그래밍','최민준','전공'),
+('MySQL 데이터베이스 입문','정유진','전공'),
+('JSP와 서블릿 실전','김하나','전공'),
+('알고리즘 첫걸음','한도윤','전공'),
+('철학이 있는 하루','오세린','교양'),
+('세계사 산책','윤지호','교양'),
+('글쓰기의 기술','서하은','교양'),
+('여행 영어 회화','강태오','기타'),
+('사진 잘 찍는 법','임채원','기타');
 ```
 
 ## 6단계 — 자신의 프로젝트로 바꾸기
@@ -379,7 +466,7 @@ INSERT INTO items(title,owner,status) VALUES
 | 404 | 컨텍스트 경로와 /items, 서버에 프로젝트 추가 여부 |
 | jakarta.servlet 오류 | Tomcat 10.1과 Servlet 6.0 의존성, javax 코드 혼용 여부 |
 | JSTL 오류 | pom 의존성 다운로드, jakarta.tags.core URI |
-| Access denied | 계정·localhost 권한·DB_PASSWORD 일치 여부 |
+| Access denied | 계정·localhost 권한, db.properties의 user·password 일치 여부 |
 | Unknown database | schema.sql 실행 및 DB명 |
 | 500 | Tomcat Console의 예외 원인 확인, JDBC/서버/설정 순서 점검 |
 | 포트 충돌 | 다른 Tomcat 중지 또는 서버 포트 변경 |

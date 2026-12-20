@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="420" viewBox="0 0 300 420" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
+  <rect width="300" height="420" fill="#e3e8ef"/>
+  <rect x="18" y="18" width="264" height="384" fill="none" stroke="#9aa6b8" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="150" y="215" font-size="28" fill="#6b778a" text-anchor="middle">표지 없음</text>
+</svg>
