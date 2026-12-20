@@ -4,21 +4,6 @@ import java.sql.*;
 import java.util.*;
 
 public class ItemDao {
-    public static class Item {
-        private final long id;
-        private final String title, owner, status;
-        public Item(long id, String title, String owner, String status) {
-            this.id = id;
-            this.title = title;
-            this.owner = owner;
-            this.status = status;
-        }
-        public long getId() { return id; }
-        public String getTitle() { return title; }
-        public String getOwner() { return owner; }
-        public String getStatus() { return status; }
-    }
-
     private Connection open() throws SQLException {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");

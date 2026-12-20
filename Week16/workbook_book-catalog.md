@@ -69,7 +69,7 @@ DAO는 `DB_PASSWORD` 환경변수를 읽는다. Eclipse Servers의 Tomcat 서버
 
 ## 5단계 — 파일별 전체 소스
 
-아래 경로와 이름을 그대로 사용한다. 파일은 UTF-8로 저장한다. JSP는 표현만 담당하고 SQL은 DAO에 둔다. Servlet은 요청 검증과 화면 이동을 담당한다.
+아래 경로와 이름을 그대로 사용한다. 파일은 UTF-8로 저장한다. JSP는 표현만 담당하고 SQL은 DAO에 둔다. Servlet은 요청 검증과 화면 이동을 담당한다. DAO(`ItemDao`)는 DB 작업만, DTO(`Item`)는 데이터 전달만 맡도록 두 파일로 나눈다.
 
 ### pom.xml
 
@@ -100,6 +100,54 @@ DAO는 `DB_PASSWORD` 환경변수를 읽는다. Eclipse Servers의 Tomcat 서버
 </project>
 ```
 
+### src/main/java/edu/javaapp/Item.java (DTO)
+
+DAO가 조회한 한 행을 Servlet → JSP로 전달하는 DTO(Data Transfer Object)다. 값은 생성자에서 한 번만 정하고 getter로만 읽는다.
+
+```java
+package edu.javaapp;
+
+// DTO: DB의 items 테이블 한 행을 DAO → Servlet → JSP로 전달한다.
+// JSP의 ${item.title}은 getTitle()을 호출하므로 getter가 있는 클래스로 만든다.
+public class Item {
+    private final long id;
+    private final String title;
+    private final String owner;
+    private final String status;
+
+    public Item(long id, String title, String owner, String status) {
+        this.id = id;
+        this.title = title;
+        this.owner = owner;
+        this.status = status;
+    }
+
+    public long getId() { return id; }
+    public String getTitle() { return title; }
+    public String getOwner() { return owner; }
+    public String getStatus() { return status; }
+}
+```
+
+#### 참고 — record로 만들면? (EL 문법 차이)
+
+Java 21이므로 같은 DTO를 record 한 줄로 만들 수도 있다.
+
+```java
+public record Item(long id, String title, String owner, String status) {}
+```
+
+하지만 이 프로젝트는 class를 사용한다. JSP의 EL은 `${item.title}`을 만나면 `getTitle()` 메서드를 찾는다(JavaBeans 규칙). record가 자동으로 만드는 접근자는 `getTitle()`이 아니라 `title()`이므로, Tomcat 10.1(EL 5.0)에서는 `${item.title}`이 `PropertyNotFoundException`(500 오류)을 낸다.
+
+| DTO 형태 | 자동으로 생기는 메서드 | JSP(Tomcat 10.1)에서 읽는 법 |
+| --- | --- | --- |
+| class + getter | `getTitle()` (직접 작성) | `${item.title}` |
+| record | `title()` | `${item.title()}` (괄호 필수) |
+
+- record를 쓰려면 JSP의 모든 `${item.xxx}`를 `${item.xxx()}`로 바꿔야 한다.
+- record를 그대로 `${item.title}`로 읽는 기능은 EL 6.0(Tomcat 11)부터 지원된다.
+- Spring Boot + Thymeleaf는 record의 `title()`도 `${book.title}`로 읽으므로 Spring Boot 복습 워크북에서는 record를 사용한다.
+
 ### src/main/java/edu/javaapp/ItemDao.java
 
 ```java
@@ -109,21 +157,6 @@ import java.sql.*;
 import java.util.*;
 
 public class ItemDao {
-    public static class Item {
-        private final long id;
-        private final String title, owner, status;
-        public Item(long id, String title, String owner, String status) {
-            this.id = id;
-            this.title = title;
-            this.owner = owner;
-            this.status = status;
-        }
-        public long getId() { return id; }
-        public String getTitle() { return title; }
-        public String getOwner() { return owner; }
-        public String getStatus() { return status; }
-    }
-
     private Connection open() throws SQLException {
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
