@@ -42,7 +42,7 @@ CREATE USER 'javaapp16'@'localhost' IDENTIFIED BY '로컬에서_정한_비밀번
 GRANT SELECT, INSERT, UPDATE, DELETE ON week16_book_catalog.* TO 'javaapp16'@'localhost';
 ```
 
-DAO는 `DB_PASSWORD` 환경변수를 읽는다. Eclipse Servers의 Tomcat 서버를 더블클릭 → Open launch configuration → Environment → New에서 해당 이름과 같은 비밀번호를 추가한다. 서버를 완전히 중지한 뒤 재시작한다. 비밀번호는 소스에 쓰지 않는다.
+접속 정보는 `src/main/resources/db.properties`에 둔다. 파일의 `password=CHANGE_ME_LOCAL`을 위에서 정한 자신의 로컬 비밀번호로 바꾸고 저장한다(11·12·15주차와 같은 방식). 제출할 때는 다시 `CHANGE_ME_LOCAL`로 돌려 실제 비밀번호가 들어가지 않게 한다.
 
 ## 3단계 — 프로젝트 가져오기
 
@@ -69,7 +69,7 @@ DAO는 `DB_PASSWORD` 환경변수를 읽는다. Eclipse Servers의 Tomcat 서버
 
 ## 5단계 — 파일별 전체 소스
 
-아래 경로와 이름을 그대로 사용한다. 파일은 UTF-8로 저장한다. JSP는 표현만 담당하고 SQL은 DAO에 둔다. Servlet은 요청 검증과 화면 이동을 담당한다. DAO(`ItemDao`)는 DB 작업만, DTO(`Item`)는 데이터 전달만 맡도록 두 파일로 나눈다.
+아래 경로와 이름을 그대로 사용한다. 파일은 UTF-8로 저장한다. JSP는 표현만 담당하고 SQL은 DAO에 둔다. Servlet은 요청 검증과 화면 이동을 담당한다. DB 연결은 `DB`, SQL은 DAO(`ItemDao`), 데이터 전달은 DTO(`Item`)가 맡도록 파일을 나눈다.
 
 ### pom.xml
 
@@ -98,6 +98,59 @@ DAO는 `DB_PASSWORD` 환경변수를 읽는다. Eclipse Servers의 Tomcat 서버
     </plugins>
   </build>
 </project>
+```
+
+### src/main/resources/db.properties
+
+DB 접속 정보 파일. Maven 프로젝트에서 `src/main/resources`의 파일은 실행 시 클래스패스(`WEB-INF/classes`)로 복사되므로 `DB.class.getResourceAsStream("/db.properties")`로 읽을 수 있다.
+
+```properties
+# LOCAL CLASSROOM ONLY: password를 자신의 로컬 비밀번호로 바꾼다. 실제 비밀번호를 제출하거나 커밋하지 않는다.
+url=jdbc:mysql://localhost:3306/week16_book_catalog?characterEncoding=UTF-8&connectionTimeZone=Asia/Seoul
+user=javaapp16
+password=CHANGE_ME_LOCAL
+```
+
+### src/main/java/edu/javaapp/DB.java
+
+DB 연결만 담당하는 클래스. `static` 블록에서 db.properties를 한 번 읽고, DAO는 `DB.open()`으로 연결을 얻는다.
+
+```java
+package edu.javaapp;
+
+import java.io.InputStream;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Properties;
+
+// DB 연결만 담당한다. 접속 정보(url, user, password)는 db.properties에서 읽는다.
+public final class DB {
+    private static final Properties CONFIG = new Properties();
+
+    static {
+        // 클래스가 처음 쓰일 때 한 번만 실행된다.
+        try (InputStream in = DB.class.getResourceAsStream("/db.properties")) {
+            if (in == null) {
+                throw new IllegalStateException("db.properties가 없습니다.");
+            }
+            CONFIG.load(in);
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (Exception e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    private DB() { }   // 객체를 만들지 않고 DB.open()으로만 사용한다.
+
+    public static Connection open() throws SQLException {
+        return DriverManager.getConnection(
+            CONFIG.getProperty("url"),
+            CONFIG.getProperty("user"),
+            CONFIG.getProperty("password")
+        );
+    }
+}
 ```
 
 ### src/main/java/edu/javaapp/Item.java (DTO)
@@ -156,27 +209,13 @@ package edu.javaapp;
 import java.sql.*;
 import java.util.*;
 
+// DAO: items 테이블의 SQL만 담당한다. 연결은 DB.open()으로 얻는다.
 public class ItemDao {
-    private Connection open() throws SQLException {
-        try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new SQLException("JDBC driver missing", e);
-        }
-        String password = System.getenv("DB_PASSWORD");
-        if (password == null || password.isBlank()) {
-            throw new SQLException("DB_PASSWORD is required");
-        }
-        return DriverManager.getConnection(
-            "jdbc:mysql://localhost:3306/week16_book_catalog?characterEncoding=UTF-8&connectionTimeZone=Asia/Seoul",
-            "javaapp16", password);
-    }
-
     public List<Item> list(String query) throws SQLException {
         List<Item> result = new ArrayList<>();
         String sql = "SELECT id,title,owner,status FROM items "
                    + "WHERE LOCATE(?,title)>0 ORDER BY id DESC";
-        try (Connection c = open(); PreparedStatement p = c.prepareStatement(sql)) {
+        try (Connection c = DB.open(); PreparedStatement p = c.prepareStatement(sql)) {
             p.setString(1, query);
             try (ResultSet rs = p.executeQuery()) {
                 while (rs.next()) {
@@ -192,7 +231,7 @@ public class ItemDao {
         String sql = id == 0
             ? "INSERT INTO items(title,owner,status) VALUES(?,?,?)"
             : "UPDATE items SET title=?,owner=?,status=? WHERE id=?";
-        try (Connection c = open(); PreparedStatement p = c.prepareStatement(sql)) {
+        try (Connection c = DB.open(); PreparedStatement p = c.prepareStatement(sql)) {
             p.setString(1, title);
             p.setString(2, owner);
             p.setString(3, status);
@@ -202,7 +241,7 @@ public class ItemDao {
     }
 
     public int delete(long id) throws SQLException {
-        try (Connection c = open();
+        try (Connection c = DB.open();
              PreparedStatement p = c.prepareStatement("DELETE FROM items WHERE id=?")) {
             p.setLong(1, id);
             return p.executeUpdate();
@@ -427,7 +466,7 @@ INSERT INTO items(title,owner,status) VALUES
 | 404 | 컨텍스트 경로와 /items, 서버에 프로젝트 추가 여부 |
 | jakarta.servlet 오류 | Tomcat 10.1과 Servlet 6.0 의존성, javax 코드 혼용 여부 |
 | JSTL 오류 | pom 의존성 다운로드, jakarta.tags.core URI |
-| Access denied | 계정·localhost 권한·DB_PASSWORD 일치 여부 |
+| Access denied | 계정·localhost 권한, db.properties의 user·password 일치 여부 |
 | Unknown database | schema.sql 실행 및 DB명 |
 | 500 | Tomcat Console의 예외 원인 확인, JDBC/서버/설정 순서 점검 |
 | 포트 충돌 | 다른 Tomcat 중지 또는 서버 포트 변경 |

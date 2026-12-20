@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="300" height="420" viewBox="0 0 300 420" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif">
-  <rect width="300" height="420" fill="#2f4858"/>
-  <rect x="18" y="18" width="264" height="384" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2"/>
-  <text x="150" y="62" font-size="18" fill="#fff" fill-opacity="0.85" text-anchor="middle">교양</text>
-  <text x="150" y="150" font-size="34" font-weight="700" fill="#fff" text-anchor="middle">글쓰기의 기술</text>
-  <circle cx="150" cy="275" r="34" fill="#fff" fill-opacity="0.18"/>
-  <text x="150" y="360" font-size="22" fill="#fff" text-anchor="middle">서하은</text>
-</svg>
