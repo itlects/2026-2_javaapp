@@ -1,6 +1,7 @@
 # Week11 · JSP/Servlet + MySQL 회원관리 CRUD
 
 - [강의자료](docs/lecture.md)
+- 강의 슬라이드(pptx, 강의자 노트 포함): [한국어](docs/slides/w11-lecture_jsp-servlet-mysql_member-crud_ko.pptx) · [English](docs/slides/w11-lecture_jsp-servlet-mysql_member-crud_en.pptx)
 - [전체 소스 튜토리얼 워크북](docs/workbook.md)
 - [프로젝트](member-crud)
 - [DB 생성과 가상 데이터](member-crud/sql/01_schema.sql)
